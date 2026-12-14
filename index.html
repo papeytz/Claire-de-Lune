@@ -1036,67 +1036,45 @@
         updateReturnDatePreview();
       }
 
-      await loadGownsFromSupabase();
+      await loadDressesFromSupabase();
     });
 
     function updateStartingPriceBadge() {
       const badge = document.getElementById('hero-starting-price');
       if (!badge || DRESSES.length === 0) return;
-      const validPrices = DRESSES.map(d => Number(d.price) || 0).filter(p => p > 0);
-      if (validPrices.length > 0) {
-        badge.textContent = `From ₱${Math.min(...validPrices).toLocaleString()} / 4 days`;
+      const minPrice = Math.min(...DRESSES.map(d => Number(d.price) || 0).filter(p => p > 0));
+      if (minPrice > 0) {
+        badge.textContent = `From ₱${minPrice.toLocaleString()} / 4 days`;
       }
     }
 
-    function slugifyName(val) {
-      return String(val || '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-    }
-
-    async function loadGownsFromSupabase() {
+    async function loadDressesFromSupabase() {
       const { data, error } = await sb
-        .from('gowns')
-        .select('*');
+        .from('dresses')
+        .select('*')
+        .order('name', { ascending: true });
 
       if (error || !Array.isArray(data) || data.length === 0) {
         if (error) {
-          console.warn('Could not load gowns from Supabase (using local catalog):', error.message);
+          console.warn('Could not load dresses from Supabase (using local catalog):', error.message);
         }
         updateStartingPriceBadge();
         return;
       }
 
       data.forEach(row => {
-        const rawPrice = row.price ?? row.rental_price ?? row.rate ?? row.amount;
-        const parsedPrice = Number(rawPrice);
         const mapped = {
-          id: String(row.id ?? row.slug ?? slugifyName(row.name) ?? Date.now()),
-          name: row.name || row.title || 'Celestial Gown',
-          price: Number.isFinite(parsedPrice) && parsedPrice > 0 ? parsedPrice : 850,
-          category: row.category || row.collection || row.mood || 'The Moonlight Edit',
-          claireFavorite: Boolean(row.claire_favorite ?? row.claireFavorite ?? row.is_favorite ?? false),
-          image: row.image || row.image_url || 'images/venus_rose.jpeg',
+          id: row.id,
+          name: row.name,
+          price: Number(row.price),
+          category: row.category,
+          claireFavorite: Boolean(row.claire_favorite),
+          image: row.image || 'images/venus_rose.jpeg',
           fallback: row.fallback || 'https://placehold.co/600x720/F6EFEA/9A7B3E?text=Claire+de+Lune'
         };
-
-        let existingIdx = DRESSES.findIndex(d => String(d.id) === String(mapped.id));
-        if (existingIdx < 0 && mapped.name) {
-          const targetSlug = slugifyName(mapped.name);
-          existingIdx = DRESSES.findIndex(d => slugifyName(d.name) === targetSlug);
-        }
-
+        const existingIdx = DRESSES.findIndex(d => d.id === mapped.id);
         if (existingIdx >= 0) {
-          DRESSES[existingIdx] = {
-            ...DRESSES[existingIdx],
-            name: mapped.name,
-            price: mapped.price,
-            category: mapped.category,
-            claireFavorite: mapped.claireFavorite,
-            image: row.image || row.image_url || DRESSES[existingIdx].image,
-            fallback: row.fallback || DRESSES[existingIdx].fallback
-          };
+          DRESSES[existingIdx] = { ...DRESSES[existingIdx], ...mapped };
         } else {
           DRESSES.push(mapped);
         }
@@ -1672,7 +1650,7 @@
       if (newPw !== confirmPw) return showAuthError('forgot-error', 'New passwords do not match.');
 
       const users = loadUsers();
-      const idx = users.findIndex(u => u.email.totoLowerCase() === email);
+      const idx = users.findIndex(u => u.email.toLowerCase() === email);
       if (idx < 0) return showAuthError('forgot-error', 'No account was found with that email address.');
 
       const savedPhone = normalizePhone(users[idx].phone);
@@ -1841,7 +1819,7 @@
       if (name.length < 2) return fail('Please enter the gown name.');
       if (!price || price < 1) return fail('Please enter a valid rental price.');
 
-      const slug = slugifyName(name) || 'gown';
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'gown';
       const dress = {
         id: slug + '-' + Date.now(),
         name, price, category,
@@ -2011,15 +1989,19 @@
       if (sbError) {
         console.error('Supabase reservation insert error:', sbError);
         order.savedToSupabase = false;
+        try {
+          const all = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+          all.push(order);
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(all));
+        } catch (e2) {}
       } else {
         order.savedToSupabase = true;
+        try {
+          const all = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+          all.push(order);
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(all));
+        } catch (e2) {}
       }
-
-      try {
-        const all = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
-        all.push(order);
-        localStorage.setItem(ORDERS_KEY, JSON.stringify(all));
-      } catch (e2) {}
 
       rentalBag = [];
       updateBadges();
