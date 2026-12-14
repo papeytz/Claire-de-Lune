@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claire de Lune | Curated Celestial & Fairytale Dress Rentals</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Editorial Serif & Clean Sans-Serif Fonts matching Claire de Lune -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            blush: '#F6EFEA',
+            cardbg: '#F7F4EE',
+            gold: {
+              DEFAULT: '#9A7B3E',
+              dark: '#826630',
+              light: '#C8B48A',
+              soft: '#EAE0CC'
+            },
+            midnight: '#1B1E2B'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1B1E2B;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    h1, h2, h3, h4, .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    /* Custom Arch Frame from Hero Section */
+    .hero-arch {
+      border-radius: 9999px 9999px 24px 24px;
+    }
+    /* Subtle scrollbar for drawers */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C8B48A;
+      border-radius: 9999px;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-cream text-midnight antialiased selection:bg-gold/20 selection:text-midnight">
+
+  <!-- ==================== STICKY NAVIGATION HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-gold-light/30 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-8 h-8 rounded-full border border-gold-light/60 bg-blush flex items-center justify-center text-gold group-hover:scale-105 transition-transform">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </span>
+        <span class="font-editorial text-2xl sm:text-[26px] tracking-wide text-midnight font-medium">
+          Claire de Lune
+        </span>
+      </a>
+
+      <!-- Center Desktop Nav Links -->
+      <nav class="hidden lg:flex items-center gap-8 text-[13.5px] font-medium text-midnight/80">
+        <a href="#collections" class="hover:text-gold transition-colors py-2">Collections</a>
+        <a href="#how-it-works" class="hover:text-gold transition-colors py-2">How Renting Works</a>
+        <button type="button" onclick="openInfoModal('size-guide')" class="hover:text-gold transition-colors py-2 cursor-pointer">
+          Size &amp; Fit Guide
+        </button>
+        <a href="#curated" class="hover:text-gold transition-colors py-2">Claire's Favorites</a>
+      </nav>
+
+      <!-- Right Action Pill Buttons (Owner Orders, Sign In, Search, Heart, Rental Bag) -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Owner Reservations Dashboard Button -->
+        <button type="button" id="owner-orders-btn" onclick="openOwnerDashboard()" style="display:none"
+          class="px-3.5 py-2 rounded-full bg-midnight hover:bg-gold text-gold-light hover:text-white text-[12.5px] font-medium transition-all flex items-center gap-1.5 cursor-pointer">
+          <span>✦</span>
+          <span class="hidden sm:inline">Reservations</span>
+        </button>
+
+        <!-- Sign In / Account Button -->
+        <button type="button" id="auth-btn" onclick="handleAuthButton()" aria-label="Sign in or account"
+          class="px-3.5 sm:px-5 py-2 rounded-full border border-gold-light text-[13px] font-medium text-gold hover:bg-gold/10 transition-all flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+          </svg>
+          <span id="auth-btn-label" class="hidden sm:inline">Sign In</span>
+        </button>
+
+        <!-- Search Button -->
+        <button type="button" onclick="openSearchModal()" aria-label="Search gowns"
+          class="px-3.5 sm:px-5 py-2 rounded-full border border-gold-light text-[13px] font-medium text-gold hover:bg-gold/10 transition-all flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <span class="hidden sm:inline">Search</span>
+        </button>
+
+        <!-- Heart / Wishlist Button -->
+        <button type="button" onclick="toggleDrawer('wishlist')" aria-label="Wishlist"
+          class="relative px-3.5 sm:px-5 py-2 rounded-full border border-gold-light text-[13px] font-medium text-gold hover:bg-gold/10 transition-all flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span class="hidden sm:inline">Heart</span>
+          <span id="wishlist-count" class="ml-0.5 px-1.5 py-0.2 text-[11px] rounded-full bg-gold/15 text-gold font-semibold">0</span>
+        </button>
+
+        <!-- Rental Bag Gold Button -->
+        <button type="button" onclick="toggleDrawer('bag')" aria-label="Rental Bag"
+          class="relative px-4 sm:px-6 py-2 rounded-full bg-gold hover:bg-gold-dark text-white text-[13px] font-medium shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span>Rental Bag</span>
+          <span id="bag-count" class="ml-0.5 px-1.5 py-0.2 text-[11px] rounded-full bg-white/20 text-white font-semibold">0</span>
+        </button>
+
+        <!-- Mobile Menu Toggle -->
+        <button type="button" onclick="toggleMobileMenu()" aria-label="Open menu"
+          class="lg:hidden p-2 rounded-full border border-gold-light/60 text-midnight hover:bg-gold/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-cream border-b border-gold-light/30 px-6 py-4 space-y-3 text-sm font-medium">
+      <a href="#collections" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-gold">Collections</a>
+      <a href="#how-it-works" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-gold">How Renting Works</a>
+      <button type="button" onclick="toggleMobileMenu(); openInfoModal('size-guide')" class="block py-1.5 text-left w-full hover:text-gold">
+        Size &amp; Fit Guide
+      </button>
+      <a href="#curated" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-gold">Claire's Favorites</a>
+      <button type="button" id="owner-orders-btn-mobile" onclick="toggleMobileMenu(); openOwnerDashboard()" style="display:none"
+        class="block py-1.5 text-left w-full text-gold font-semibold">
+        ✦ Owner Reservations Dashboard
+      </button>
+      <button type="button" onclick="toggleMobileMenu(); handleAuthButton()" id="auth-btn-mobile" class="block py-1.5 text-left w-full hover:text-gold">
+        Sign In / Create Account
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 1. HERO SECTION ==================== -->
+  <section id="top" class="bg-blush/85 border-b border-gold-light/25 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+        <!-- Left Copy Column -->
+        <div class="lg:col-span-6 space-y-6 text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream border border-gold-light/50 text-[11px] tracking-[0.18em] uppercase text-gold font-semibold">
+            <span>✦</span>
+            <span>ASIAN-INSPIRED FAIRYTALE &amp; CELESTIAL SILHOUETTES</span>
+          </div>
+
+          <h1 class="font-editorial text-5xl sm:text-6xl lg:text-[68px] leading-[1.04] text-midnight font-normal tracking-tight">
+            Where Moonlight<br />
+            Meets Modern<br />
+            Grace
+          </h1>
+
+          <p class="text-base sm:text-lg text-midnight/75 max-w-lg leading-relaxed font-normal">
+            Curated knee-length &amp; midi dress rentals for your main-character moments.
+          </p>
+
+          <div class="pt-2 flex flex-wrap items-center gap-4">
+            <a href="#trending"
+              class="w-full sm:w-auto text-center px-9 py-4 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium tracking-wide shadow-sm hover:shadow transition-all">
+              Explore the Closet &rarr;
+            </a>
+            <button type="button" onclick="openInfoModal('size-guide')"
+              class="w-full sm:w-auto px-7 py-4 rounded-full border border-gold-light bg-cream/70 hover:bg-cream text-gold text-sm font-medium transition-all cursor-pointer">
+              View Size &amp; Fit Guide
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Arched Showcase Card -->
+        <div class="lg:col-span-6 flex justify-center lg:justify-end">
+          <div class="relative w-full max-w-[490px] bg-cream/90 border border-gold-light/60 rounded-[28px] p-5 sm:p-7 shadow-sm">
+            <span class="absolute top-4 left-5 text-gold text-sm select-none">✦</span>
+            <span class="absolute top-4 right-5 text-gold text-xs select-none">✦ ✦</span>
+
+            <div class="hero-arch relative overflow-hidden border border-gold-light/50 bg-gradient-to-b from-[#EDE6F2] via-[#F7F1EC] to-[#EFE5D8] aspect-[4/4.4] flex items-end justify-center">
+              <img
+                src="images/hero_rect.png"
+                onerror="this.src='https://placehold.co/800x880/F6EFEA/9A7B3E?text=Claire+de+Lune+Hero+Gowns'"
+                alt="Claire de Lune Celestial Gown Collection"
+                class="w-full h-full object-cover object-center animate-float"
+              />
+
+              <div class="absolute bottom-4 left-4 right-4 bg-cream/95 backdrop-blur-sm border border-gold-light/60 rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm">
+                <div>
+                  <p class="text-[11px] uppercase tracking-widest text-gold font-semibold">Curated by Claire</p>
+                  <p class="font-editorial text-lg text-midnight leading-tight">Celestial Capsule ’26</p>
+                </div>
+                <span class="text-sm font-semibold text-gold bg-blush px-3 py-1 rounded-full border border-gold-light/40">
+                  From ₱850 / 4 days
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. SHOP BY CELESTIAL MOOD ==================== -->
+  <section id="collections" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
+      <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-semibold mb-2">CURATED AESTHETICS</p>
+      <h2 class="font-editorial text-4xl sm:text-5xl text-midnight font-normal">Shop by Celestial Mood</h2>
+      <p class="text-sm text-midnight/65 mt-2">Select a mood below to filter the closet silhouettes.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <button type="button" onclick="filterByCategory('The Moonlight Edit')" data-cat-card="The Moonlight Edit"
+        class="mood-card group text-center bg-cardbg rounded-[24px] border border-gold-light/50 p-5 pb-7 hover:border-gold hover:shadow-md transition-all cursor-pointer flex flex-col items-center">
+        <div class="w-full aspect-[4/4.3] rounded-t-full rounded-b-2xl overflow-hidden bg-white mb-5 border border-gold-light/30">
+          <img
+            src="images/full_moonlight.jpeg"
+            onerror="this.src='https://placehold.co/500x540/FAF7F2/9A7B3E?text=The+Moonlight+Edit'"
+            alt="The Moonlight Edit"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </div>
+        <h3 class="font-editorial text-2xl text-midnight mb-1.5 group-hover:text-gold transition-colors">The Moonlight Edit</h3>
+        <p class="text-xs sm:text-[13px] text-midnight/70 leading-relaxed max-w-[210px]">
+          Crisp ivory, pearl white &amp; satin midis
+        </p>
+      </button>
+
+      <button type="button" onclick="filterByCategory('Stardust & Shimmer')" data-cat-card="Stardust & Shimmer"
+        class="mood-card group text-center bg-cardbg rounded-[24px] border border-gold-light/50 p-5 pb-7 hover:border-gold hover:shadow-md transition-all cursor-pointer flex flex-col items-center">
+        <div class="w-full aspect-[4/4.3] rounded-t-full rounded-b-2xl overflow-hidden bg-white mb-5 border border-gold-light/30">
+          <img
+            src="images/mikyway_silver.jpeg"
+            onerror="this.src='https://placehold.co/500x540/FAF7F2/9A7B3E?text=Stardust+%26+Shimmer'"
+            alt="Stardust & Shimmer"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </div>
+        <h3 class="font-editorial text-2xl text-midnight mb-1.5 group-hover:text-gold transition-colors">Stardust &amp; Shimmer</h3>
+        <p class="text-xs sm:text-[13px] text-midnight/70 leading-relaxed max-w-[210px]">
+          Sheer organza &amp; light-catching sparkle
+        </p>
+      </button>
+
+      <button type="button" onclick="filterByCategory('Venus Silhouettes')" data-cat-card="Venus Silhouettes"
+        class="mood-card group text-center bg-cardbg rounded-[24px] border border-gold-light/50 p-5 pb-7 hover:border-gold hover:shadow-md transition-all cursor-pointer flex flex-col items-center">
+        <div class="w-full aspect-[4/4.3] rounded-t-full rounded-b-2xl overflow-hidden bg-white mb-5 border border-gold-light/30">
+          <img
+            src="images/venus_rose.jpeg"
+            onerror="this.src='https://placehold.co/500x540/FAF7F2/9A7B3E?text=Venus+Silhouettes'"
+            alt="Venus Silhouettes"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </div>
+        <h3 class="font-editorial text-2xl text-midnight mb-1.5 group-hover:text-gold transition-colors">Venus Silhouettes</h3>
+        <p class="text-xs sm:text-[13px] text-midnight/70 leading-relaxed max-w-[210px]">
+          Trendy puff-sleeve &amp; sweetheart taffeta
+        </p>
+      </button>
+
+      <button type="button" onclick="filterByCategory('The Crescent Collection')" data-cat-card="The Crescent Collection"
+        class="mood-card group text-center bg-cardbg rounded-[24px] border border-gold-light/50 p-5 pb-7 hover:border-gold hover:shadow-md transition-all cursor-pointer flex flex-col items-center">
+        <div class="w-full aspect-[4/4.3] rounded-t-full rounded-b-2xl overflow-hidden bg-white mb-5 border border-gold-light/30">
+          <img
+            src="images/crescent_cream.jpeg"
+            onerror="this.src='https://placehold.co/500x540/FAF7F2/9A7B3E?text=The+Crescent+Collection'"
+            alt="The Crescent Collection"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </div>
+        <h3 class="font-editorial text-2xl text-midnight mb-1.5 group-hover:text-gold transition-colors">The Crescent Collection</h3>
+        <p class="text-xs sm:text-[13px] text-midnight/70 leading-relaxed max-w-[210px]">
+          Sculpted corset waists &amp; structured cuts
+        </p>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 3. TRENDING IN ORBIT (CATALOG) ==================== -->
+  <section id="trending" class="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-semibold mb-2">MOST RENTED SILHOUETTES</p>
+        <h2 class="font-editorial text-4xl sm:text-5xl text-midnight font-normal">Trending in Orbit</h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2" id="catalog-filters">
+        <button type="button" onclick="filterByCategory('All')" data-filter="All"
+          class="filter-pill px-4 py-2 rounded-full text-xs font-medium bg-gold text-white border border-gold transition-all cursor-pointer">
+          All Silhouettes (<span id="all-count">6</span>)
+        </button>
+        <button type="button" onclick="filterByCategory('The Moonlight Edit')" data-filter="The Moonlight Edit"
+          class="filter-pill px-4 py-2 rounded-full text-xs font-medium bg-cream text-midnight/80 border border-gold-light/60 hover:border-gold transition-all cursor-pointer">
+          Moonlight Edit
+        </button>
+        <button type="button" onclick="filterByCategory('Stardust & Shimmer')" data-filter="Stardust & Shimmer"
+          class="filter-pill px-4 py-2 rounded-full text-xs font-medium bg-cream text-midnight/80 border border-gold-light/60 hover:border-gold transition-all cursor-pointer">
+          Stardust &amp; Shimmer
+        </button>
+        <button type="button" onclick="filterByCategory('Venus Silhouettes')" data-filter="Venus Silhouettes"
+          class="filter-pill px-4 py-2 rounded-full text-xs font-medium bg-cream text-midnight/80 border border-gold-light/60 hover:border-gold transition-all cursor-pointer">
+          Venus
+        </button>
+        <button type="button" onclick="filterByCategory('The Crescent Collection')" data-filter="The Crescent Collection"
+          class="filter-pill px-4 py-2 rounded-full text-xs font-medium bg-cream text-midnight/80 border border-gold-light/60 hover:border-gold transition-all cursor-pointer">
+          Crescent
+        </button>
+        <button type="button" onclick="filterByCategory('Claires Favorites')" data-filter="Claires Favorites"
+          class="filter-pill px-4 py-2 rounded-full text-xs font-medium bg-cream text-gold border border-gold-light/60 hover:border-gold transition-all cursor-pointer">
+          ✦ Claire's Top 3
+        </button>
+        <button type="button" id="add-product-btn" onclick="openAddProductModal()" style="display:none"
+          class="px-4 py-2 rounded-full text-xs font-medium bg-midnight text-cream border border-midnight hover:bg-gold hover:border-gold transition-all cursor-pointer flex items-center gap-1.5">
+          <span class="text-sm leading-none">+</span> Add Product
+        </button>
+      </div>
+    </div>
+
+    <div id="dress-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7"></div>
+  </section>
+
+  <!-- ==================== 4. HOW RENTING WORKS ==================== -->
+  <section id="how-it-works" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-xl mx-auto mb-14">
+      <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-semibold mb-2">EFFORTLESS ATELIER CARE</p>
+      <h2 class="font-editorial text-4xl sm:text-5xl text-midnight font-normal">How Renting Works</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+      <div class="bg-cream rounded-[24px] border border-gold-light/50 p-8 sm:p-10 text-center shadow-[0_4px_24px_rgba(154,123,62,0.04)] hover:border-gold transition-colors">
+        <div class="w-16 h-16 mx-auto mb-6 rounded-full border border-gold-light bg-blush flex items-center justify-center text-gold">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </div>
+        <h3 class="font-editorial text-2xl sm:text-[26px] text-midnight mb-3">Choose Your Dress &amp; Dates</h3>
+        <p class="text-sm text-midnight/75 leading-relaxed max-w-xs mx-auto">
+          Pick your favorite silhouette and reserve your 4-day rental window.
+        </p>
+      </div>
+
+      <div class="bg-cream rounded-[24px] border border-gold-light/50 p-8 sm:p-10 text-center shadow-[0_4px_24px_rgba(154,123,62,0.04)] hover:border-gold transition-colors">
+        <div class="w-16 h-16 mx-auto mb-6 rounded-full border border-gold-light bg-blush flex items-center justify-center text-gold">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 7a2 2 0 1 0-2-2c0 1.02.8 1.85 2 2v2"/>
+            <path d="M3 18.5a1.5 1.5 0 0 1 .6-1.2l8.4-6.3 8.4 6.3a1.5 1.5 0 0 1-.9 2.7H4.5A1.5 1.5 0 0 1 3 18.5Z"/>
+          </svg>
+        </div>
+        <h3 class="font-editorial text-2xl sm:text-[26px] text-midnight mb-3">Shine at Your Event</h3>
+        <p class="text-sm text-midnight/75 leading-relaxed max-w-xs mx-auto">
+          Your dress arrives steamed, fresh, and ready to wear.
+        </p>
+      </div>
+
+      <div class="bg-cream rounded-[24px] border border-gold-light/50 p-8 sm:p-10 text-center shadow-[0_4px_24px_rgba(154,123,62,0.04)] hover:border-gold transition-colors">
+        <div class="w-16 h-16 mx-auto mb-6 rounded-full border border-gold-light bg-blush flex items-center justify-center text-gold">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/>
+            <path d="M12 22V12"/>
+          </svg>
+        </div>
+        <h3 class="font-editorial text-2xl sm:text-[26px] text-midnight mb-3">Easy Return</h3>
+        <p class="text-sm text-midnight/75 leading-relaxed max-w-xs mx-auto">
+          Pack it back in the prepaid pouch—we handle all the dry cleaning.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. CURATED BY CLAIRE (EDITORIAL) ==================== -->
+  <section id="curated" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+      <div class="lg:col-span-6">
+        <div class="bg-cardbg border border-gold-light/60 rounded-[28px] p-5 sm:p-7 shadow-sm">
+          <div class="rounded-2xl overflow-hidden border border-gold-light/40 aspect-[4/4.3] bg-white">
+            <img
+              src="images/dresses_enhanced.png"
+              onerror="this.src='https://placehold.co/800x860/F6EFEA/9A7B3E?text=Curated+by+Claire+Trio'"
+              alt="Curated by Claire Constellation Trio"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 space-y-6">
+        <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-semibold">CLAIRE'S CONSTELLATIONS</p>
+        <h2 class="font-editorial text-4xl sm:text-5xl lg:text-[54px] text-midnight font-normal leading-tight">
+          Curated by Claire
+        </h2>
+        <p class="text-base text-midnight/80 leading-relaxed">
+          Every gown in this constellation was personally selected for effortless comfort, sculpted corset waists that flatter without pinching, and playful knee-length and midi hemlines made for dancing, dinners, and golden-hour photos.
+        </p>
+        <p class="text-base text-midnight/80 leading-relaxed">
+          Pair any of these top three silhouettes with dainty kitten heels and luminous pearl drops for an instant royal-yet-modern finish.
+        </p>
+        <div class="pt-2">
+          <button type="button" onclick="shopClairesFavorites()"
+            class="px-8 py-4 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium tracking-wide shadow-sm transition-all inline-flex items-center gap-2 cursor-pointer">
+            <span>Shop Claire's Favorites</span>
+            <span>✦</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. SEEN UNDER THE STARS (REVIEWS) ==================== -->
+  <section class="bg-blush/65 border-t border-gold-light/25 py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-xl mx-auto mb-14">
+        <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-semibold mb-2">REAL CELEBRATIONS</p>
+        <h2 class="font-editorial text-4xl sm:text-5xl text-midnight font-normal">Seen Under the Stars</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-cream rounded-[22px] border border-gold-light/60 p-4 pb-6 text-center shadow-sm">
+          <div class="aspect-[4/4.3] rounded-2xl overflow-hidden mb-4 bg-white">
+            <img src="images/polaris_blue_cc.jpg"
+              onerror="this.src='https://placehold.co/500x540/FAF7F2/9A7B3E?text=Polaris+Blue'"
+              alt="Polaris Blue" class="w-full h-full object-cover" />
+          </div>
+          <div class="text-gold text-xs tracking-widest mb-1.5">★★★★★</div>
+          <h3 class="font-sans text-sm font-medium text-midnight">Polaris Blue</h3>
+        </div>
+
+        <div class="bg-cream rounded-[22px] border border-gold-light/60 p-4 pb-6 text-center shadow-sm">
+          <div class="aspect-[4/4.3] rounded-2xl overflow-hidden mb-4 bg-white">
+            <img src="images/stellar_gold_cc.jpg"
+              onerror="this.src='https://placehold.co/500x540/FAF7F2/9A7B3E?text=Stellar+Gold'"
+              alt="Stellar Gold" class="w-full h-full object-cover" />
+          </div>
+          <div class="flex items-center justify-center gap-2 mb-1.5">
+            <span class="text-gold text-xs tracking-widest">★★★★★</span>
+            <span class="text-[11px] text-midnight/60 font-medium">Bridal Shower</span>
+          </div>
+          <h3 class="font-sans text-sm font-medium text-midnight">Stellar Gold</h3>
+        </div>
+
+        <div class="bg-cream rounded-[22px] border border-gold-light/60 p-4 pb-6 text-center shadow-sm">
+          <div class="aspect-[4/4.3] rounded-2xl overflow-hidden mb-4 bg-white">
+            <img src="images/cassiopeia_rose_cc.jpg"
+              onerror="this.src='https://placehold.co/500x540/FAF7F2/9A7B3E?text=Cassiopeia+Rose'"
+              alt="Cassiopeia Rose" class="w-full h-full object-cover" />
+          </div>
+          <div class="text-gold text-xs tracking-widest mb-1.5">★★★★★</div>
+          <h3 class="font-sans text-sm font-medium text-midnight">Cassiopeia Rose</h3>
+        </div>
+
+        <div class="bg-cream rounded-[22px] border border-gold-light/60 p-4 pb-6 text-center shadow-sm">
+          <div class="aspect-[4/4.3] rounded-2xl overflow-hidden mb-4 bg-white">
+            <img src="images/virgo_sage.jpeg"
+              onerror="this.src='https://placehold.co/500x540/FAF7F2/9A7B3E?text=Virgo+Sage'"
+              alt="Virgo Sage" class="w-full h-full object-cover" />
+          </div>
+          <div class="text-gold text-xs tracking-widest mb-1.5">★★★★★</div>
+          <h3 class="font-sans text-sm font-medium text-midnight">Virgo Sage</h3>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. DEEP MIDNIGHT NAVY FOOTER ==================== -->
+  <footer class="bg-midnight text-white pt-16 pb-14 px-4 sm:px-6 lg:px-8 border-t border-gold/30">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
+
+      <!-- Left Column: Brand & Contacts -->
+      <div class="space-y-4">
+        <div class="w-10 h-10 rounded-full border border-gold-light/60 bg-white/5 flex items-center justify-center text-gold-light">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </div>
+        <h3 class="font-editorial text-3xl text-gold-light font-normal">Claire de Lune</h3>
+
+        <div class="pt-2 space-y-1.5 text-sm text-white/85">
+          <p class="text-xs uppercase tracking-[0.2em] text-gold-light font-semibold mb-2">CONTACTS :</p>
+          <p>Email : <a href="mailto:faithariola2@gmail.com" class="hover:text-gold-light underline-offset-4 hover:underline">faithariola2@gmail.com</a></p>
+          <p>Number : <a href="tel:09198102688" class="hover:text-gold-light">09198102688</a></p>
+          <p>Instagram : <a href="https://www.instagram.com/lvrclrsh?dmpr=MWhpbHhtdGJpajcybQ==" target="_blank" rel="noopener" class="hover:text-gold-light">@lvrclrsh</a></p>
+          <p>Facebook : <a href="https://www.facebook.com/share/1DewH64cpN/" target="_blank" rel="noopener" class="hover:text-gold-light">Claire de Lune</a></p>
+        </div>
+
+        <!-- Social Icons Row -->
+        <div class="pt-3 flex items-center gap-2.5">
+          <a href="https://www.facebook.com/share/1DewH64cpN/" target="_blank" rel="noopener" aria-label="Facebook"
+            class="w-8 h-8 rounded-full bg-[#1877F2] flex items-center justify-center text-white text-xs font-bold hover:scale-110 transition-transform">f</a>
+          <a href="https://www.instagram.com/lvrclrsh?dmpr=MWhpbHhtdGJpajcybQ==" target="_blank" rel="noopener" aria-label="Instagram"
+            class="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center text-white text-xs font-bold hover:scale-110 transition-transform">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5"/><circle cx="12" cy="12" r="4"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Middle Column: Client Care -->
+      <div class="space-y-4">
+        <p class="text-xs uppercase tracking-[0.2em] text-gold-light font-semibold">CLIENT CARE</p>
+        <ul class="space-y-3 text-sm text-white/85">
+          <li>
+            <button type="button" onclick="openInfoModal('faq')" class="hover:text-gold-light transition-colors cursor-pointer">
+              FAQ
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="openInfoModal('damage')" class="hover:text-gold-light transition-colors cursor-pointer">
+              Damage Protection
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="openInfoModal('delivery')" class="hover:text-gold-light transition-colors cursor-pointer">
+              Delivery Areas
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="openInfoModal('size-guide')" class="hover:text-gold-light transition-colors cursor-pointer">
+              Size Chart
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Right Column: Starlight List Newsletter -->
+      <div class="space-y-4">
+        <p class="text-xs uppercase tracking-[0.2em] text-gold-light font-semibold">STARLIGHT LIST</p>
+        <p class="text-sm text-white/80 leading-relaxed">
+          Join the list for early access to new celestial drops, seasonal trunk shows, and 10% off your first 4-day rental.
+        </p>
+        <form onsubmit="handleNewsletterSubmit(event)" class="space-y-3 pt-1">
+          <input type="email" id="newsletter-email" required placeholder="Your email address"
+            class="w-full px-4 py-3 rounded-full bg-white/10 border border-white/20 text-sm text-white placeholder-white/50 focus:outline-none focus:border-gold-light" />
+          <button type="submit"
+            class="w-full sm:w-auto px-8 py-3 rounded-full bg-gold-light hover:bg-gold text-midnight hover:text-white text-sm font-semibold transition-all cursor-pointer">
+            Join the Starlight List
+          </button>
+        </form>
+        <p id="newsletter-feedback" class="hidden text-xs text-gold-light font-medium">
+          ✦ Welcome to the Starlight List! Use code MOONLIGHT10 at checkout.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="max-w-7xl mx-auto mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-white/50 gap-2">
+      <p>&copy; 2026 Claire de Lune Atelier. All rights reserved.</p>
+      <p>Curated Celestial &amp; Fairytale Dress Rentals</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS & SLIDE-OVER DRAWERS ==================== -->
+
+  <!-- 1. CHECK DATES & SIZE RESERVATION MODAL -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-midnight/60 backdrop-blur-xs p-4">
+    <div class="bg-cream border border-gold-light rounded-[28px] max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+      <button type="button" onclick="closeModal('booking-modal')" aria-label="Close modal"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full border border-gold-light/60 flex items-center justify-center text-midnight/70 hover:bg-gold/10 cursor-pointer">
+        ✕
+      </button>
+
+      <div class="flex items-center gap-4 mb-6">
+        <img id="modal-dress-img" src="" alt="" class="w-20 h-24 object-cover rounded-2xl border border-gold-light/50 bg-white" />
+        <div>
+          <span id="modal-dress-cat" class="text-[11px] uppercase tracking-widest text-gold font-semibold"></span>
+          <h3 id="modal-dress-name" class="font-editorial text-2xl sm:text-3xl text-midnight"></h3>
+          <p id="modal-dress-price" class="text-sm font-semibold text-gold mt-0.5"></p>
+        </div>
+      </div>
+
+      <form onsubmit="confirmAddToBag(event)" class="space-y-5">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs uppercase tracking-wider font-semibold text-midnight/80">Select Size</label>
+            <button type="button" onclick="openInfoModal('size-guide')" class="text-xs text-gold underline cursor-pointer">Size Chart</button>
+          </div>
+          <div class="grid grid-cols-4 gap-2.5" id="size-selector">
+            <button type="button" onclick="selectSize('XS')" data-size="XS" class="size-btn py-2.5 rounded-xl border border-gold-light text-sm font-medium hover:border-gold cursor-pointer">XS</button>
+            <button type="button" onclick="selectSize('S')" data-size="S" class="size-btn py-2.5 rounded-xl border border-gold bg-gold text-white text-sm font-medium cursor-pointer">S</button>
+            <button type="button" onclick="selectSize('M')" data-size="M" class="size-btn py-2.5 rounded-xl border border-gold-light text-sm font-medium hover:border-gold cursor-pointer">M</button>
+            <button type="button" onclick="selectSize('L')" data-size="L" class="size-btn py-2.5 rounded-xl border border-gold-light text-sm font-medium hover:border-gold cursor-pointer">L</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="rental-start-date" class="block text-xs uppercase tracking-wider font-semibold text-midnight/80 mb-2">
+            Select Event / Delivery Start Date (4-Day Window)
+          </label>
+          <input type="date" id="rental-start-date" required onchange="updateReturnDatePreview()"
+            class="w-full px-4 py-3 rounded-xl bg-white border border-gold-light text-sm text-midnight focus:outline-none focus:border-gold" />
+          <p id="rental-window-preview" class="text-xs text-gold font-medium mt-2">
+            ✦ Includes complimentary steaming &amp; prepaid return pouch.
+          </p>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium tracking-wide shadow-sm transition-all cursor-pointer">
+          Add to Rental Bag
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. LIVE SEARCH MODAL -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-midnight/60 backdrop-blur-xs p-4 pt-16 sm:pt-24">
+    <div class="bg-cream border border-gold-light rounded-[28px] max-w-2xl w-full p-6 sm:p-7 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 pb-4 border-b border-gold-light/40">
+        <div class="flex items-center gap-2.5 flex-1">
+          <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="text" id="search-input" oninput="handleSearch(this.value)"
+            placeholder="Search gowns by name, color, or celestial mood..."
+            class="w-full bg-transparent text-base text-midnight placeholder-midnight/45 focus:outline-none" />
+        </div>
+        <button type="button" onclick="closeModal('search-modal')" class="px-3 py-1 rounded-full border border-gold-light text-xs text-gold hover:bg-gold/10 cursor-pointer">
+          Close
+        </button>
+      </div>
+      <div id="search-results" class="mt-4 max-h-80 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 3. CHECKOUT MODAL (requires sign in) -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-midnight/60 backdrop-blur-xs p-4">
+    <div class="bg-cream border border-gold-light rounded-[28px] max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button type="button" onclick="closeModal('checkout-modal')" aria-label="Close"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full border border-gold-light/60 flex items-center justify-center text-midnight/70 hover:bg-gold/10 cursor-pointer">✕</button>
+      <p class="text-[11px] tracking-[0.18em] uppercase text-gold font-semibold">✦ Almost There</p>
+      <h3 class="font-editorial text-3xl text-midnight mt-1">Confirm Your Reservation</h3>
+
+      <div id="checkout-summary" class="mt-4 p-4 rounded-2xl bg-cardbg border border-gold-light/40 space-y-1.5 text-sm"></div>
+
+      <form id="checkout-form" onsubmit="handleCheckout(event)" class="mt-4 space-y-3" novalidate>
+        <input type="text" id="checkout-name" readonly class="w-full px-4 py-3 rounded-2xl border border-gold-light/60 text-sm focus:outline-none focus:border-gold bg-blush text-midnight/70" />
+        <input type="email" id="checkout-email" readonly class="w-full px-4 py-3 rounded-2xl border border-gold-light/60 text-sm focus:outline-none focus:border-gold bg-blush text-midnight/70" />
+        <input type="tel" id="checkout-phone" placeholder="Mobile number (so we can contact you)" autocomplete="tel" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <textarea id="checkout-address" rows="3" placeholder="Complete delivery address (street, barangay, city, province)" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold"></textarea>
+        <input type="text" id="checkout-notes" placeholder="Notes (event date, fit concerns, etc.) - optional" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <p id="checkout-error" class="hidden text-xs text-rose-600"></p>
+        <button type="submit" class="w-full py-3 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium transition-colors cursor-pointer">Save &amp; Prepare Reservation</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. ADD PRODUCT MODAL -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-midnight/60 backdrop-blur-xs p-4">
+    <div class="bg-cream border border-gold-light rounded-[28px] max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button type="button" onclick="closeModal('product-modal')" aria-label="Close"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full border border-gold-light/60 flex items-center justify-center text-midnight/70 hover:bg-gold/10 cursor-pointer">✕</button>
+      <p class="text-[11px] tracking-[0.18em] uppercase text-gold font-semibold">✦ New Silhouette</p>
+      <h3 class="font-editorial text-3xl text-midnight mt-1">Add Product</h3>
+
+      <form id="product-form" onsubmit="handleAddProduct(event)" class="mt-5 space-y-3" novalidate>
+        <label for="product-image" class="block cursor-pointer">
+          <div id="product-preview-wrap" class="aspect-[4/3] rounded-2xl border-2 border-dashed border-gold-light/70 bg-blush flex items-center justify-center overflow-hidden hover:border-gold transition-colors">
+            <img id="product-preview" class="hidden w-full h-full object-contain bg-white" alt="Preview" />
+            <span id="product-preview-hint" class="text-xs text-midnight/60 text-center px-4">📷 Tap to choose an image<br/>(JPG, PNG, or WEBP)</span>
+          </div>
+        </label>
+        <input type="file" id="product-image" accept="image/*" onchange="handleProductImage(this)" class="hidden" />
+
+        <input type="text" id="product-name" placeholder="Gown name (e.g., Libra Lilac Gown)" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <div class="grid grid-cols-2 gap-3">
+          <input type="number" id="product-price" min="1" step="1" placeholder="Price (₱ / 4 days)" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+          <select id="product-category" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold">
+            <option>The Moonlight Edit</option>
+            <option>Stardust &amp; Shimmer</option>
+            <option>Venus Silhouettes</option>
+            <option>The Crescent Collection</option>
+          </select>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-midnight/80 cursor-pointer">
+          <input type="checkbox" id="product-fav" class="accent-[#9A7B3E] w-4 h-4" />
+          Include in ✦ Claire's Picks
+        </label>
+        <p id="product-error" class="hidden text-xs text-rose-600"></p>
+        <button type="submit" class="w-full py-3 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium transition-colors cursor-pointer">Add to Catalog</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. AUTH MODAL: SIGN IN / CREATE ACCOUNT / FORGOT PASSWORD -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-midnight/60 backdrop-blur-xs p-4">
+    <div class="bg-cream border border-gold-light rounded-[28px] max-w-md w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button type="button" onclick="closeModal('auth-modal')" aria-label="Close"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full border border-gold-light/60 flex items-center justify-center text-midnight/70 hover:bg-gold/10 cursor-pointer">✕</button>
+
+      <p class="text-[11px] tracking-[0.18em] uppercase text-gold font-semibold">✦ Claire de Lune</p>
+      <h3 id="auth-title" class="font-editorial text-3xl text-midnight mt-1">Welcome Back</h3>
+      <p id="auth-notice" class="hidden mt-3 text-xs text-gold bg-blush border border-gold-light/50 rounded-xl px-3 py-2 leading-relaxed"></p>
+
+      <div id="auth-tabs" class="mt-5 grid grid-cols-2 p-1 rounded-full bg-blush border border-gold-light/40 text-sm font-medium">
+        <button type="button" id="tab-signin" onclick="switchAuthView('signin')" class="py-2 rounded-full cursor-pointer">Sign In</button>
+        <button type="button" id="tab-signup" onclick="switchAuthView('signup')" class="py-2 rounded-full cursor-pointer">Create Account</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="signin-form" onsubmit="handleSignIn(event)" class="mt-5 space-y-3" novalidate>
+        <input type="email" id="signin-email" placeholder="Email address" autocomplete="email" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <input type="password" id="signin-password" placeholder="Password" autocomplete="current-password" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <div class="flex justify-end">
+          <button type="button" onclick="switchAuthView('forgot')" class="text-xs text-gold hover:underline cursor-pointer">Forgot password?</button>
+        </div>
+        <p id="signin-error" class="hidden text-xs text-rose-600"></p>
+        <button type="submit" class="w-full py-3 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium transition-colors cursor-pointer">Sign In</button>
+        <p class="text-xs text-center text-midnight/60">Don't have an account?
+          <button type="button" onclick="switchAuthView('signup')" class="text-gold underline cursor-pointer">Create one</button></p>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="forgot-form" onsubmit="handleForgotPassword(event)" class="hidden mt-5 space-y-3" novalidate>
+        <p class="text-xs text-midnight/70 leading-relaxed">
+          Enter your registered <strong>email address</strong> and <strong>mobile number</strong> to verify your account and set a new password.
+        </p>
+        <input type="email" id="forgot-email" placeholder="Registered email address" autocomplete="email" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <input type="tel" id="forgot-phone" placeholder="Registered mobile number (e.g. 09123456789)" autocomplete="tel" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <input type="password" id="forgot-new-password" placeholder="New password (at least 8 characters)" autocomplete="new-password" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <input type="password" id="forgot-confirm-password" placeholder="Confirm new password" autocomplete="new-password" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <p id="forgot-error" class="hidden text-xs text-rose-600"></p>
+        <button type="submit" class="w-full py-3 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium transition-colors cursor-pointer">Reset Password</button>
+        <p class="text-xs text-center text-midnight/60">
+          <button type="button" onclick="switchAuthView('signin')" class="text-gold underline cursor-pointer">&larr; Back to Sign In</button>
+        </p>
+      </form>
+
+      <!-- Create Account Form -->
+      <form id="signup-form" onsubmit="handleSignUp(event)" class="hidden mt-5 space-y-3" novalidate>
+        <input type="text" id="signup-name" placeholder="Full name" autocomplete="name" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <input type="email" id="signup-email" placeholder="Email address" autocomplete="email" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <input type="tel" id="signup-phone" placeholder="Mobile number (e.g. 09XXXXXXXXX)" autocomplete="tel" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <input type="password" id="signup-password" placeholder="Password (at least 8 characters)" autocomplete="new-password" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <input type="password" id="signup-confirm" placeholder="Confirm password" autocomplete="new-password" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
+        <p id="signup-error" class="hidden text-xs text-rose-600"></p>
+        <button type="submit" class="w-full py-3 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium transition-colors cursor-pointer">Create Account</button>
+        <p class="text-xs text-center text-midnight/60">Already have an account?
+          <button type="button" onclick="switchAuthView('signin')" class="text-gold underline cursor-pointer">Sign in</button></p>
+      </form>
+
+      <!-- Account View -->
+      <div id="account-view" class="hidden mt-5 space-y-4">
+        <div class="p-4 rounded-2xl bg-cardbg border border-gold-light/40 space-y-1 text-sm">
+          <p id="account-role" class="hidden text-[11px] uppercase tracking-widest text-gold font-semibold">✦ Owner account</p>
+          <p class="font-editorial text-xl text-midnight" id="account-name"></p>
+          <p class="text-midnight/70" id="account-email"></p>
+          <p class="text-midnight/70" id="account-phone"></p>
+        </div>
+        <button type="button" onclick="handleSignOut()" class="w-full py-3 rounded-full border border-gold text-gold hover:bg-gold/10 text-sm font-medium transition-colors cursor-pointer">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. OWNER RESERVATIONS DASHBOARD MODAL -->
+  <div id="owner-dashboard-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-midnight/60 backdrop-blur-xs p-4">
+    <div class="bg-cream border border-gold-light rounded-[28px] max-w-4xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[88vh] flex flex-col">
+      <button type="button" onclick="closeModal('owner-dashboard-modal')" aria-label="Close dashboard"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full border border-gold-light/60 flex items-center justify-center text-midnight/70 hover:bg-gold/10 cursor-pointer">✕</button>
+
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-gold-light/40">
+        <div>
+          <p class="text-[11px] tracking-[0.2em] uppercase text-gold font-semibold">✦ ATELIER MANAGEMENT</p>
+          <h3 class="font-editorial text-3xl sm:text-4xl text-midnight mt-0.5">Reservations Dashboard</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pr-8">
+          <button type="button" onclick="setDashboardFilter('all')" data-dash-filter="all"
+            class="dash-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-gold text-white cursor-pointer">All</button>
+          <button type="button" onclick="setDashboardFilter('pending')" data-dash-filter="pending"
+            class="dash-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-blush text-midnight/80 border border-gold-light/50 cursor-pointer">Pending</button>
+          <button type="button" onclick="setDashboardFilter('confirmed')" data-dash-filter="confirmed"
+            class="dash-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-blush text-midnight/80 border border-gold-light/50 cursor-pointer">Confirmed</button>
+          <button type="button" onclick="setDashboardFilter('completed')" data-dash-filter="completed"
+            class="dash-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-blush text-midnight/80 border border-gold-light/50 cursor-pointer">Completed</button>
+          <button type="button" onclick="loadOwnerReservations()"
+            class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-gold text-gold hover:bg-gold/10 cursor-pointer">↻ Refresh</button>
+        </div>
+      </div>
+
+      <!-- Summary Metrics -->
+      <div id="owner-dashboard-stats" class="grid grid-cols-3 gap-3 my-4 text-center">
+        <div class="bg-cardbg border border-gold-light/40 rounded-2xl p-3">
+          <p class="text-[11px] uppercase tracking-wider text-midnight/60">Total Bookings</p>
+          <p id="stat-total-orders" class="font-editorial text-2xl text-midnight mt-0.5">0</p>
+        </div>
+        <div class="bg-cardbg border border-gold-light/40 rounded-2xl p-3">
+          <p class="text-[11px] uppercase tracking-wider text-midnight/60">Pending Review</p>
+          <p id="stat-pending-orders" class="font-editorial text-2xl text-gold mt-0.5">0</p>
+        </div>
+        <div class="bg-cardbg border border-gold-light/40 rounded-2xl p-3">
+          <p class="text-[11px] uppercase tracking-wider text-midnight/60">Rental Revenue</p>
+          <p id="stat-revenue" class="font-editorial text-2xl text-midnight mt-0.5">₱0</p>
+        </div>
+      </div>
+
+      <!-- Reservations List -->
+      <div id="owner-reservations-list" class="flex-1 overflow-y-auto space-y-3.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 7. CLIENT CARE / SIZE GUIDE INFO MODAL -->
+  <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-midnight/60 backdrop-blur-xs p-4">
+    <div class="bg-cream border border-gold-light rounded-[28px] max-w-xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[85vh] overflow-y-auto">
+      <button type="button" onclick="closeModal('info-modal')" aria-label="Close modal"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full border border-gold-light/60 flex items-center justify-center text-midnight/70 hover:bg-gold/10 cursor-pointer">
+        ✕
+      </button>
+      <p id="info-modal-eyebrow" class="text-[11px] uppercase tracking-[0.2em] text-gold font-semibold mb-1">ATELIER GUIDE</p>
+      <h3 id="info-modal-title" class="font-editorial text-3xl text-midnight mb-4"></h3>
+      <div id="info-modal-body" class="text-sm text-midnight/80 space-y-4 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- 8. SLIDE-OVER DRAWER (WISHLIST & RENTAL BAG) -->
+  <div id="drawer-backdrop" onclick="closeDrawers()" class="fixed inset-0 z-50 hidden bg-midnight/50 backdrop-blur-xs transition-opacity"></div>
+
+  <aside id="wishlist-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-cream border-l border-gold-light/50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-6 border-b border-gold-light/40 flex items-center justify-between">
+      <div>
+        <p class="text-[10px] uppercase tracking-widest text-gold font-semibold">SAVED SILHOUETTES</p>
+        <h3 class="font-editorial text-2xl text-midnight">Your Heart List</h3>
+      </div>
+      <button type="button" onclick="closeDrawers()" class="w-9 h-9 rounded-full border border-gold-light/60 flex items-center justify-center text-midnight/70 hover:bg-gold/10 cursor-pointer">✕</button>
+    </div>
+    <div id="wishlist-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+  </aside>
+
+  <aside id="bag-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-cream border-l border-gold-light/50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-6 border-b border-gold-light/40 flex items-center justify-between">
+      <div>
+        <p class="text-[10px] uppercase tracking-widest text-gold font-semibold">4-DAY ATELIER RENTAL</p>
+        <h3 class="font-editorial text-2xl text-midnight">Rental Bag</h3>
+      </div>
+      <button type="button" onclick="closeDrawers()" class="w-9 h-9 rounded-full border border-gold-light/60 flex items-center justify-center text-midnight/70 hover:bg-gold/10 cursor-pointer">✕</button>
+    </div>
+    <div id="bag-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+    <div id="bag-footer" class="p-6 border-t border-gold-light/40 bg-blush/60 space-y-4">
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-midnight/75">Dry Cleaning &amp; Steaming</span>
+        <span class="text-gold font-medium">Complimentary</span>
+      </div>
+      <div class="flex items-center justify-between font-semibold text-base">
+        <span>Total (4-Day Rental)</span>
+        <span id="bag-total" class="font-editorial text-2xl text-midnight">₱0</span>
+      </div>
+      <button type="button" onclick="completeReservation()"
+        class="w-full py-3.5 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium tracking-wide shadow-sm transition-all cursor-pointer">
+        Complete Reservation
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== 9. CLAIRE'S CONCIERGE FLOATING CHAT BOT ==================== -->
+  <div id="concierge-widget" class="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+    <!-- Chat Window -->
+    <div id="concierge-window" class="hidden mb-3 w-[340px] sm:w-[375px] max-w-[calc(100vw-2.5rem)] bg-cream border border-gold-light rounded-[26px] shadow-2xl overflow-hidden flex flex-col">
+      <!-- Header -->
+      <div class="bg-midnight text-white px-5 py-4 flex items-center justify-between border-b border-gold/40">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-gold/20 border border-gold-light/60 flex items-center justify-center text-gold-light text-sm">✦</span>
+          <div>
+            <h4 class="font-editorial text-xl text-gold-light leading-none">Claire's Concierge</h4>
+            <p class="text-[11px] text-white/70 mt-1">Online &bull; Ask about sizes, dates &amp; rates</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleConcierge()" aria-label="Close chat"
+          class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white/75 hover:bg-white/10 text-xs cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Messages Area -->
+      <div id="concierge-messages" class="p-4 h-72 overflow-y-auto space-y-3 text-xs sm:text-[13px] bg-cream"></div>
+
+      <!-- Quick Topic Chips -->
+      <div class="px-3.5 py-2.5 bg-blush/80 border-t border-gold-light/40 flex gap-1.5 overflow-x-auto">
+        <button type="button" onclick="sendQuickQuestion('How does renting work?')"
+          class="shrink-0 px-3 py-1.5 rounded-full bg-cream border border-gold-light/70 text-[11px] font-medium text-gold hover:bg-gold hover:text-white transition-colors cursor-pointer">
+          How to Rent
+        </button>
+        <button type="button" onclick="sendQuickQuestion('Size & fit guide')"
+          class="shrink-0 px-3 py-1.5 rounded-full bg-cream border border-gold-light/70 text-[11px] font-medium text-gold hover:bg-gold hover:text-white transition-colors cursor-pointer">
+          Sizes &amp; Fit
+        </button>
+        <button type="button" onclick="sendQuickQuestion('Delivery areas & rates')"
+          class="shrink-0 px-3 py-1.5 rounded-full bg-cream border border-gold-light/70 text-[11px] font-medium text-gold hover:bg-gold hover:text-white transition-colors cursor-pointer">
+          Delivery &amp; Rates
+        </button>
+        <button type="button" onclick="sendQuickQuestion('Cleaning & damage')"
+          class="shrink-0 px-3 py-1.5 rounded-full bg-cream border border-gold-light/70 text-[11px] font-medium text-gold hover:bg-gold hover:text-white transition-colors cursor-pointer">
+          Cleaning &amp; Damage
+        </button>
+      </div>
+
+      <!-- Input Box -->
+      <form onsubmit="handleConciergeSubmit(event)" class="p-3 bg-white border-t border-gold-light/40 flex items-center gap-2">
+        <input type="text" id="concierge-input" placeholder="Ask a question..." autocomplete="off"
+          class="flex-1 px-3.5 py-2 rounded-full bg-cream border border-gold-light/60 text-xs sm:text-sm text-midnight placeholder-midnight/45 focus:outline-none focus:border-gold" />
+        <button type="submit" aria-label="Send message"
+          class="w-9 h-9 rounded-full bg-gold hover:bg-gold-dark text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer">
+          &rarr;
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Toggle Button -->
+    <button type="button" onclick="toggleConcierge()" aria-label="Chat with Claire's Concierge"
+      class="px-4 py-3 rounded-full bg-midnight hover:bg-gold text-gold-light hover:text-white border border-gold-light/70 shadow-xl flex items-center gap-2 text-xs sm:text-sm font-medium transition-all cursor-pointer">
+      <span class="text-sm">✦</span>
+      <span>Ask Claire</span>
+    </button>
+  </div>
+
+  <!-- Floating Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-midnight text-cream border border-gold-light/60 px-5 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium items-center gap-2">
+    <span class="text-gold-light">✦</span>
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const SUPABASE_URL = 'https://ywnsoxcowzyudthetbek.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_krQ598u2QOCWPX8SosYdPw_odsPSGF8';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const DRESSES = [
+      {
+        id: 'venus-rose',
+        name: 'The Venus Rose Puff',
+        price: 850,
+        category: 'Venus Silhouettes',
+        claireFavorite: true,
+        image: 'images/venus_rose.jpeg',
+        fallback: 'https://placehold.co/600x720/F6EFEA/9A7B3E?text=The+Venus+Rose+Puff'
+      },
+      {
+        id: 'selene-pearl',
+        name: 'Selene Pearl Gown',
+        price: 890,
+        category: 'The Moonlight Edit',
+        claireFavorite: true,
+        image: 'images/selene_pearl.jpeg',
+        fallback: 'https://placehold.co/600x720/FAF7F2/9A7B3E?text=Selene+Pearl+Gown'
+      },
+      {
+        id: 'aurora-blush',
+        name: 'Aurora Blush Organza',
+        price: 920,
+        category: 'Stardust & Shimmer',
+        claireFavorite: false,
+        image: 'images/aurora_blush.jpeg',
+        fallback: 'https://placehold.co/600x720/F6EFEA/9A7B3E?text=Aurora+Blush+Organza'
+      },
+      {
+        id: 'capricorn-taupe',
+        name: 'Capricorn Taupe',
+        price: 950,
+        category: 'The Crescent Collection',
+        claireFavorite: true,
+        image: 'images/capricorn_taupe.jpeg',
+        fallback: 'https://placehold.co/600x720/FAF7F2/9A7B3E?text=Capricorn+Taupe'
+      },
+      {
+        id: 'midnight-orion',
+        name: 'Midnight Orion Evening Gown',
+        price: 890,
+        category: 'Stardust & Shimmer',
+        claireFavorite: false,
+        image: 'images/midnight_orion.jpeg',
+        fallback: 'https://placehold.co/600x720/1B1E2B/C8B48A?text=Midnight+Orion'
+      },
+      {
+        id: 'pisces-lavender',
+        name: 'Pisces Lavender Dress',
+        price: 920,
+        category: 'The Crescent Collection',
+        claireFavorite: false,
+        image: 'images/pisces_lavender.jpg',
+        fallback: 'https://placehold.co/600x720/F6EFEA/9A7B3E?text=Pisces+Lavender+Dress'
+      }
+    ];
+
+    let activeCategory = 'All';
+    let wishlist = [];
+    let rentalBag = [];
+    let selectedDress = null;
+    let selectedSize = 'S';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDresses();
+      updateBadges();
+      renderWishlist();
+      renderBag();
+      initConcierge();
+
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 2);
+      const dateInput = document.getElementById('rental-start-date');
+      if (dateInput) {
+        const iso = tomorrow.toISOString().split('T')[0];
+        dateInput.min = iso;
+        dateInput.value = iso;
+        updateReturnDatePreview();
+      }
+    });
+
+    function renderDresses() {
+      const grid = document.getElementById('dress-grid');
+      const filtered = DRESSES.filter(d => {
+        if (activeCategory === 'All') return true;
+        if (activeCategory === 'Claires Favorites') return d.claireFavorite;
+        return d.category === activeCategory;
+      });
+
+      grid.innerHTML = filtered.map(dress => {
+        const isSaved = wishlist.includes(dress.id);
+        return `
+          <article class="bg-cardbg rounded-[24px] border border-gold-light/55 p-4 pb-6 flex flex-col justify-between shadow-[0_4px_20px_rgba(27,30,43,0.03)] hover:border-gold transition-all group">
+            <div>
+              <div class="relative aspect-[4/4.6] rounded-[18px] overflow-hidden bg-white mb-4 border border-gold-light/30">
+                <img src="${dress.image}" onerror="this.src='${dress.fallback}'" alt="${dress.name}"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+
+                ${dress.claireFavorite ? `
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-cream/95 border border-gold-light/60 text-[10px] uppercase tracking-wider text-gold font-semibold">
+                    ✦ Claire's Pick
+                  </span>` : ''}
+
+                ${dress.custom && isOwner() ? `
+                  <button type="button" onclick="removeCustomProduct('${dress.id}')" aria-label="Remove ${dress.name}"
+                    class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-midnight/80 text-cream text-[10px] uppercase tracking-wider hover:bg-rose-600 transition-colors cursor-pointer">
+                    ✕ Remove
+                  </button>` : ''}
+
+                <button type="button" onclick="toggleWishlist('${dress.id}')" aria-label="Save ${dress.name} to wishlist"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-cream/95 border border-gold-light/60 flex items-center justify-center transition-transform hover:scale-110 cursor-pointer ${isSaved ? 'text-rose-500' : 'text-gold'}">
+                  <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <h3 class="font-editorial text-[23px] leading-snug text-midnight mb-3">${dress.name}</h3>
+            </div>
+
+            <div>
+              <div class="h-px bg-midnight/15 mb-4"></div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm text-midnight">
+                  <span class="font-semibold">₱${dress.price}</span> <span class="text-midnight/70">/ 4<br/>days</span>
+                </div>
+                <button type="button" onclick="openBookingModal('${dress.id}')"
+                  class="px-5 py-2.5 rounded-full border border-gold-light bg-cream hover:bg-gold hover:text-white hover:border-gold text-gold text-xs sm:text-[13px] font-medium transition-all cursor-pointer">
+                  Check Dates
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function filterByCategory(category) {
+      activeCategory = category;
+
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const isMatch = btn.getAttribute('data-filter') === category;
+        if (isMatch) {
+          btn.className = 'filter-pill px-4 py-2 rounded-full text-xs font-medium bg-gold text-white border border-gold transition-all cursor-pointer';
+        } else {
+          btn.className = 'filter-pill px-4 py-2 rounded-full text-xs font-medium bg-cream text-midnight/80 border border-gold-light/60 hover:border-gold transition-all cursor-pointer';
+        }
+      });
+
+      renderDresses();
+      document.getElementById('trending').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function shopClairesFavorites() {
+      filterByCategory('Claires Favorites');
+      showToast("Showing Claire's Top 3 Curated Silhouettes");
+    }
+
+    function toggleWishlist(dressId) {
+      const dress = DRESSES.find(d => d.id === dressId);
+      if (!dress) return;
+
+      if (wishlist.includes(dressId)) {
+        wishlist = wishlist.filter(id => id !== dressId);
+        showToast(`Removed ${dress.name} from Heart list`);
+      } else {
+        wishlist.push(dressId);
+        showToast(`Saved ${dress.name} to your Heart list`);
+      }
+      renderDresses();
+      renderWishlist();
+      updateBadges();
+    }
+
+    function openBookingModal(dressId) {
+      selectedDress = DRESSES.find(d => d.id === dressId);
+      if (!selectedDress) return;
+
+      document.getElementById('modal-dress-img').src = selectedDress.image;
+      document.getElementById('modal-dress-cat').textContent = selectedDress.category;
+      document.getElementById('modal-dress-name').textContent = selectedDress.name;
+      document.getElementById('modal-dress-price').textContent = `₱${selectedDress.price} / 4-day rental`;
+
+      selectSize('S');
+      updateReturnDatePreview();
+
+      const modal = document.getElementById('booking-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function selectSize(size) {
+      selectedSize = size;
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        if (btn.getAttribute('data-size') === size) {
+          btn.className = 'size-btn py-2.5 rounded-xl border border-gold bg-gold text-white text-sm font-medium cursor-pointer';
+        } else {
+          btn.className = 'size-btn py-2.5 rounded-xl border border-gold-light text-sm font-medium hover:border-gold cursor-pointer';
+        }
+      });
+    }
+
+    function updateReturnDatePreview() {
+      const startVal = document.getElementById('rental-start-date').value;
+      const preview = document.getElementById('rental-window-preview');
+      if (!startVal) return;
+
+      const start = new Date(startVal);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 3);
+
+      const opts = { month: 'short', day: 'numeric', year: 'numeric' };
+      preview.textContent = `✦ 4-Day Window: ${start.toLocaleDateString('en-US', opts)} – ${end.toLocaleDateString('en-US', opts)}`;
+    }
+
+    function confirmAddToBag(e) {
+      e.preventDefault();
+      if (!selectedDress) return;
+
+      const startVal = document.getElementById('rental-start-date').value;
+      const start = new Date(startVal);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 3);
+      const opts = { month: 'short', day: 'numeric' };
+      const dateRange = `${start.toLocaleDateString('en-US', opts)} – ${end.toLocaleDateString('en-US', opts)}`;
+
+      rentalBag.push({
+        uid: Date.now(),
+        dress: selectedDress,
+        size: selectedSize,
+        dates: dateRange
+      });
+
+      closeModal('booking-modal');
+      updateBadges();
+      renderBag();
+      toggleDrawer('bag');
+      showToast(`${selectedDress.name} added to your Rental Bag`);
+    }
+
+    function removeFromBag(uid) {
+      rentalBag = rentalBag.filter(item => item.uid !== uid);
+      updateBadges();
+      renderBag();
+    }
+
+    function completeReservation() {
+      if (rentalBag.length === 0) {
+        showToast('Your Rental Bag is currently empty.');
+        return;
+      }
+      if (!currentUser()) {
+        pendingCheckout = true;
+        closeDrawers();
+        openAuthModal('signin', 'Please sign in or create an account first so we can reach you about your reservation. Your Rental Bag items will be saved.');
+        return;
+      }
+      closeDrawers();
+      openCheckoutModal();
+    }
+
+    function renderWishlist() {
+      const container = document.getElementById('wishlist-items');
+      if (wishlist.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 space-y-3">
+            <p class="font-editorial text-2xl text-midnight/70">No saved silhouettes yet</p>
+            <p class="text-xs text-midnight/55">Tap the heart icon on any gown to save it for your upcoming celebration.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = wishlist.map(id => {
+        const d = DRESSES.find(item => item.id === id);
+        return `
+          <div class="flex items-center gap-3.5 bg-cardbg p-3.5 rounded-2xl border border-gold-light/50">
+            <img src="${d.image}" alt="${d.name}" class="w-16 h-20 object-cover rounded-xl bg-white" />
+            <div class="flex-1 min-w-0">
+              <h4 class="font-editorial text-lg text-midnight truncate">${d.name}</h4>
+              <p class="text-xs text-gold font-semibold">₱${d.price} / 4 days</p>
+              <div class="flex items-center gap-2 mt-2">
+                <button type="button" onclick="closeDrawers(); openBookingModal('${d.id}')"
+                  class="px-3 py-1 rounded-full bg-gold text-white text-[11px] font-medium cursor-pointer">
+                  Check Dates
+                </button>
+                <button type="button" onclick="toggleWishlist('${d.id}')"
+                  class="text-[11px] text-midnight/55 hover:text-rose-600 cursor-pointer">
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBag() {
+      const container = document.getElementById('bag-items');
+      const totalEl = document.getElementById('bag-total');
+
+      if (rentalBag.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 space-y-3">
+            <p class="font-editorial text-2xl text-midnight/70">Your Rental Bag is empty</p>
+            <p class="text-xs text-midnight/55">Select "Check Dates" on any gown to reserve your 4-day window.</p>
+          </div>`;
+        totalEl.textContent = '₱0';
+        return;
+      }
+
+      let total = 0;
+      container.innerHTML = rentalBag.map(item => {
+        total += item.dress.price;
+        return `
+          <div class="flex items-center gap-3.5 bg-cardbg p-3.5 rounded-2xl border border-gold-light/50">
+            <img src="${item.dress.image}" alt="${item.dress.name}" class="w-16 h-20 object-cover rounded-xl bg-white" />
+            <div class="flex-1 min-w-0">
+              <h4 class="font-editorial text-lg text-midnight truncate">${item.dress.name}</h4>
+              <p class="text-xs text-midnight/70">Size: <strong>${item.size}</strong> &bull; ${item.dates}</p>
+              <div class="flex items-center justify-between mt-2">
+                <span class="text-xs font-semibold text-gold">₱${item.dress.price}</span>
+                <button type="button" onclick="removeFromBag(${item.uid})"
+                  class="text-[11px] text-midnight/55 hover:text-rose-600 underline cursor-pointer">
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      totalEl.textContent = `₱${total.toLocaleString()}`;
+    }
+
+    function updateBadges() {
+      document.getElementById('wishlist-count').textContent = wishlist.length;
+      document.getElementById('bag-count').textContent = rentalBag.length;
+    }
+
+    function openSearchModal() {
+      const modal = document.getElementById('search-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const input = document.getElementById('search-input');
+      input.value = '';
+      handleSearch('');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function handleSearch(query) {
+      const q = query.toLowerCase().trim();
+      const matches = DRESSES.filter(d =>
+        d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)
+      );
+
+      const resultsEl = document.getElementById('search-results');
+      if (matches.length === 0) {
+        resultsEl.innerHTML = `<p class="text-sm text-midnight/60 py-6 text-center">No silhouettes matched "${escapeHtml(query)}".</p>`;
+        return;
+      }
+
+      resultsEl.innerHTML = matches.map(d => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-cardbg border border-gold-light/40 hover:border-gold transition-colors">
+          <div class="flex items-center gap-3">
+            <img src="${d.image}" alt="${d.name}" class="w-12 h-14 object-cover rounded-xl bg-white" />
+            <div>
+              <h4 class="font-editorial text-lg text-midnight leading-tight">${d.name}</h4>
+              <p class="text-xs text-midnight/60">${d.category} &bull; ₱${d.price} / 4 days</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal('search-modal'); openBookingModal('${d.id}')"
+            class="px-4 py-2 rounded-full bg-gold text-white text-xs font-medium cursor-pointer shrink-0">
+            Check Dates
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openInfoModal(type, extraData) {
+      const eyebrow = document.getElementById('info-modal-eyebrow');
+      const title = document.getElementById('info-modal-title');
+      const body = document.getElementById('info-modal-body');
+
+      if (type === 'size-guide') {
+        eyebrow.textContent = 'ATELIER MEASUREMENTS';
+        title.textContent = 'Size & Fit Guide';
+        body.innerHTML = `
+          <p>Our sculpted corset bodices feature adjustable lace-up or smocked backs for a forgiving, flattering fit.</p>
+          <div class="overflow-x-auto border border-gold-light/50 rounded-2xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-blush text-midnight uppercase tracking-wider">
+                <tr><th class="p-3">Size</th><th class="p-3">Bust</th><th class="p-3">Waist</th><th class="p-3">Hips</th></tr>
+              </thead>
+              <tbody class="divide-y divide-gold-light/30">
+                <tr><td class="p-3 font-semibold">XS</td><td class="p-3">31–32"</td><td class="p-3">24–25"</td><td class="p-3">34–35"</td></tr>
+                <tr><td class="p-3 font-semibold">S</td><td class="p-3">33–34"</td><td class="p-3">26–27"</td><td class="p-3">36–37"</td></tr>
+                <tr><td class="p-3 font-semibold">M</td><td class="p-3">35–36"</td><td class="p-3">28–29"</td><td class="p-3">38–39"</td></tr>
+                <tr><td class="p-3 font-semibold">L</td><td class="p-3">37–39"</td><td class="p-3">30–32"</td><td class="p-3">40–42"</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-gold font-medium">✦ Tip: Between sizes? Size down for a snatched corset waist or message @lvrclrsh on Instagram for custom fit assistance.</p>
+        `;
+      } else if (type === 'faq') {
+        eyebrow.textContent = 'CLIENT CARE';
+        title.textContent = 'Frequently Asked Questions';
+        body.innerHTML = `
+          <p><strong>How long is the rental period?</strong><br/>Every booking covers a 4-day rental window so your gown arrives 1–2 days before your celebration.</p>
+          <p><strong>Do I need to wash the dress before returning?</strong><br/>No! Simply place the dress in the included prepaid return pouch—our atelier handles professional eco-dry cleaning.</p>
+        `;
+      } else if (type === 'damage') {
+        eyebrow.textContent = 'PEACE OF MIND';
+        title.textContent = 'Damage Protection';
+        body.innerHTML = `
+          <p>Minor hem dust, loose threads, and normal celebration wear are 100% covered under your rental fee.</p>
+          <p>We treat every gown in-house with delicate steam and fabric restoration after each event.</p>
+        `;
+      } else if (type === 'delivery') {
+        eyebrow.textContent = 'COURIER DISPATCH';
+        title.textContent = 'Delivery Areas';
+        body.innerHTML = `
+          <p><strong>Same-Day / Next-Day Courier:</strong> Metro Manila, Bulacan (San Jose del Monte, Meycauayan, Marilao), Cavite, Laguna, and Rizal.</p>
+          <p><strong>Nationwide Express:</strong> 2–3 business days via insured air courier across Luzon, Visayas, and Mindanao.</p>
+        `;
+      } else if (type === 'reservation-confirmed') {
+        const o = extraData;
+        eyebrow.textContent = 'ONE LAST STEP';
+        title.textContent = 'Send Your Reservation ✦';
+        const smsHref = 'sms:09198102688?&body=' + encodeURIComponent(o.message);
+        body.innerHTML = `
+          <p>Your request <strong>#${o.id}</strong> for <strong>${o.items.length} gown(s)</strong> is saved. <strong>It is not final until you send it to us</strong>. Tap one option below so our stylist can confirm your delivery and schedule.</p>
+          <div class="space-y-2.5">
+            <a href="${smsHref}" class="block w-full text-center py-3 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium transition-colors">📱 Send via SMS (09198102688)</a>
+            <button type="button" onclick="copyOrderMessage()" class="block w-full py-3 rounded-full border border-gold text-gold hover:bg-gold/10 text-sm font-medium transition-colors cursor-pointer">📋 Copy message for Instagram DM</button>
+            <a href="https://instagram.com/lvrclrsh" target="_blank" rel="noopener" class="block w-full text-center py-3 rounded-full border border-gold-light text-midnight/80 hover:bg-gold/10 text-sm font-medium transition-colors">Open Instagram @lvrclrsh</a>
+          </div>
+          <p class="text-xs text-midnight/60">We will reply to ${escapeHtml(o.customer.phone)} or ${escapeHtml(o.customer.email)}.</p>
+        `;
+      }
+
+      const modal = document.getElementById('info-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function toggleDrawer(type) {
+      closeDrawers();
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      const drawer = document.getElementById(`${type}-drawer`);
+      drawer.classList.remove('translate-x-full');
+    }
+
+    function closeDrawers() {
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+      document.getElementById('wishlist-drawer').classList.add('translate-x-full');
+      document.getElementById('bag-drawer').classList.add('translate-x-full');
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      document.getElementById('newsletter-email').value = '';
+      document.getElementById('newsletter-feedback').classList.remove('hidden');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    /* ============================================================================
+       ACCOUNT SYSTEM, FORGOT PASSWORD & OWNER ACCOUNT
+    ============================================================================ */
+    const OWNER_EMAILS = ['faithariola2@gmail.com'];
+    const OWNER_ACCOUNT_CONFIG = {
+      name: 'Claire',
+      email: 'faithariola2@gmail.com',
+      phone: '09198102688',
+      password: 'sunghoon123'
+    };
+
+    const USERS_KEY = 'cdl_users';
+    const SESSION_KEY = 'cdl_session';
+
+    function loadUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; } catch (e) { return []; }
+    }
+    function saveUsers(users) {
+      try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); return true; } catch (e) { return false; }
+    }
+    function getSessionEmail() {
+      try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; }
+    }
+    function setSessionEmail(email) {
+      try { email ? localStorage.setItem(SESSION_KEY, email) : localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
+    function currentUser() {
+      const email = getSessionEmail();
+      return email ? loadUsers().find(u => u.email === email) || null : null;
+    }
+    function isOwner() {
+      const u = currentUser();
+      return !!u && OWNER_EMAILS.map(e => e.toLowerCase()).includes(u.email.toLowerCase());
+    }
+
+    function normalizePhone(p) {
+      const digits = String(p || '').replace(/[\s-]/g, '');
+      if (digits.startsWith('+63')) return '0' + digits.slice(3);
+      if (digits.startsWith('63')) return '0' + digits.slice(2);
+      return digits;
+    }
+
+    async function hashPassword(pw) {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cdl::' + pw));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        return btoa(unescape(encodeURIComponent('cdl::' + pw)));
+      }
+    }
+
+    async function ensureOwnerAccount() {
+      const users = loadUsers();
+      const targetEmail = OWNER_ACCOUNT_CONFIG.email.toLowerCase();
+      const passHash = await hashPassword(OWNER_ACCOUNT_CONFIG.password);
+      const existingIdx = users.findIndex(u => u.email.toLowerCase() === targetEmail);
+
+      if (existingIdx >= 0) {
+        users[existingIdx].name = OWNER_ACCOUNT_CONFIG.name;
+        users[existingIdx].phone = OWNER_ACCOUNT_CONFIG.phone;
+        users[existingIdx].passHash = passHash;
+      } else {
+        users.push({
+          name: OWNER_ACCOUNT_CONFIG.name,
+          email: targetEmail,
+          phone: OWNER_ACCOUNT_CONFIG.phone,
+          passHash,
+          createdAt: Date.now()
+        });
+      }
+      saveUsers(users);
+      refreshAuthUI();
+    }
+
+    function showAuthError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function clearAuthErrors() {
+      ['signin-error', 'signup-error', 'forgot-error'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function handleAuthButton() {
+      pendingCheckout = false;
+      openAuthModal(currentUser() ? 'account' : 'signin');
+    }
+
+    function openAuthModal(view, notice) {
+      const noticeEl = document.getElementById('auth-notice');
+      noticeEl.textContent = notice || '';
+      noticeEl.classList.toggle('hidden', !notice);
+      const modal = document.getElementById('auth-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      switchAuthView(view || 'signin');
+    }
+
+    function switchAuthView(view) {
+      clearAuthErrors();
+      const user = currentUser();
+      if (view === 'account' && !user) view = 'signin';
+
+      document.getElementById('signin-form').classList.toggle('hidden', view !== 'signin');
+      document.getElementById('signup-form').classList.toggle('hidden', view !== 'signup');
+      document.getElementById('forgot-form').classList.toggle('hidden', view !== 'forgot');
+      document.getElementById('account-view').classList.toggle('hidden', view !== 'account');
+      document.getElementById('auth-tabs').classList.toggle('hidden', view === 'account' || view === 'forgot');
+
+      const active = 'bg-gold text-white shadow-sm';
+      const idle = 'text-midnight/70';
+      document.getElementById('tab-signin').className = `py-2 rounded-full cursor-pointer ${view === 'signin' ? active : idle}`;
+      document.getElementById('tab-signup').className = `py-2 rounded-full cursor-pointer ${view === 'signup' ? active : idle}`;
+
+      const titles = {
+        signin: 'Welcome Back',
+        signup: 'Join the Moonlit Circle',
+        forgot: 'Reset Password',
+        account: 'My Account'
+      };
+      document.getElementById('auth-title').textContent = titles[view];
+
+      if (view === 'account' && user) {
+        document.getElementById('account-name').textContent = user.name;
+        document.getElementById('account-email').textContent = user.email;
+        document.getElementById('account-phone').textContent = user.phone || '';
+        document.getElementById('account-role').classList.toggle('hidden', !isOwner());
+      }
+    }
+
+    async function handleForgotPassword(e) {
+      e.preventDefault();
+      clearAuthErrors();
+      const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+      const phone = normalizePhone(document.getElementById('forgot-phone').value.trim());
+      const newPw = document.getElementById('forgot-new-password').value;
+      const confirmPw = document.getElementById('forgot-confirm-password').value;
+
+      if (!email) return showAuthError('forgot-error', 'Please enter your registered email address.');
+      if (OWNER_EMAILS.map(o => o.toLowerCase()).includes(email)) {
+        return showAuthError('forgot-error', 'The owner account password is protected in the site configuration.');
+      }
+      if (!phone) return showAuthError('forgot-error', 'Please enter your registered mobile number.');
+      if (newPw.length < 8) return showAuthError('forgot-error', 'New password must be at least 8 characters long.');
+      if (newPw !== confirmPw) return showAuthError('forgot-error', 'New passwords do not match.');
+
+      const users = loadUsers();
+      const idx = users.findIndex(u => u.email.toLowerCase() === email);
+      if (idx < 0) return showAuthError('forgot-error', 'No account was found with that email address.');
+
+      const savedPhone = normalizePhone(users[idx].phone);
+      if (!savedPhone || savedPhone !== phone) {
+        return showAuthError('forgot-error', 'The mobile number does not match this account.');
+      }
+
+      users[idx].passHash = await hashPassword(newPw);
+      if (!saveUsers(users)) return showAuthError('forgot-error', 'Unable to save the new password in this browser.');
+
+      e.target.reset();
+      switchAuthView('signin');
+      document.getElementById('signin-email').value = email;
+      showToast('Password updated! You can now sign in. ✦');
+    }
+
+    async function handleSignUp(e) {
+      e.preventDefault();
+      clearAuthErrors();
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const phone = document.getElementById('signup-phone').value.trim();
+      const pw = document.getElementById('signup-password').value;
+      const confirm = document.getElementById('signup-confirm').value;
+
+      if (name.length < 2) return showAuthError('signup-error', 'Please enter your full name.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAuthError('signup-error', 'Please enter a valid email address.');
+      if (!/^(\+?63|0)9\d{9}$/.test(phone.replace(/[\s-]/g, ''))) return showAuthError('signup-error', 'A valid PH mobile number is required (e.g., 09123456789) for verification.');
+      if (pw.length < 8) return showAuthError('signup-error', 'Password must be at least 8 characters long.');
+      if (pw !== confirm) return showAuthError('signup-error', 'Passwords do not match.');
+
+      const users = loadUsers();
+      if (users.some(u => u.email === email)) return showAuthError('signup-error', 'An account with this email already exists. Please sign in.');
+
+      users.push({ name, email, phone, passHash: await hashPassword(pw), createdAt: Date.now() });
+      if (!saveUsers(users)) return showAuthError('signup-error', 'Unable to save this account in this browser.');
+
+      setSessionEmail(email);
+      e.target.reset();
+      refreshAuthUI();
+      closeModal('auth-modal');
+      showToast(`Welcome, ${name.split(' ')[0]}! You are now signed in. ✦`);
+      resumeCheckout();
+    }
+
+    async function handleSignIn(e) {
+      e.preventDefault();
+      clearAuthErrors();
+      const email = document.getElementById('signin-email').value.trim().toLowerCase();
+      const pw = document.getElementById('signin-password').value;
+      if (!email || !pw) return showAuthError('signin-error', 'Please enter your email and password.');
+
+      const user = loadUsers().find(u => u.email === email);
+      if (!user || user.passHash !== await hashPassword(pw)) {
+        return showAuthError('signin-error', 'Incorrect email or password.');
+      }
+
+      setSessionEmail(email);
+      e.target.reset();
+      refreshAuthUI();
+      closeModal('auth-modal');
+      showToast(`Welcome back, ${user.name.split(' ')[0]} ✦`);
+      resumeCheckout();
+    }
+
+    function handleSignOut() {
+      setSessionEmail(null);
+      refreshAuthUI();
+      closeModal('auth-modal');
+      showToast('You have been signed out. See you under the stars ✦');
+    }
+
+    function refreshAuthUI() {
+      const user = currentUser();
+      const owner = isOwner();
+      document.getElementById('auth-btn-label').textContent = user ? `Hi, ${user.name.split(' ')[0]}` : 'Sign In';
+      document.getElementById('auth-btn-mobile').textContent = user ? `My Account (${user.name.split(' ')[0]})` : 'Sign In / Create Account';
+      const addBtn = document.getElementById('add-product-btn');
+      if (addBtn) addBtn.style.display = owner ? '' : 'none';
+      const dashBtn = document.getElementById('owner-orders-btn');
+      if (dashBtn) dashBtn.style.display = owner ? '' : 'none';
+      const dashBtnMobile = document.getElementById('owner-orders-btn-mobile');
+      if (dashBtnMobile) dashBtnMobile.style.display = owner ? '' : 'none';
+      if (typeof renderDresses === 'function') renderDresses();
+    }
+
+    /* ============================================================================
+       ADD PRODUCT (live, on-site)
+    ============================================================================ */
+    const PRODUCTS_KEY = 'cdl_custom_products';
+    let pendingProductImage = null;
+
+    function loadCustomProducts() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PRODUCTS_KEY)) || [];
+        saved.forEach(p => { if (!DRESSES.some(d => d.id === p.id)) DRESSES.push(p); });
+      } catch (e) {}
+      updateAllCount();
+    }
+
+    function saveCustomProducts() {
+      try {
+        localStorage.setItem(PRODUCTS_KEY, JSON.stringify(DRESSES.filter(d => d.custom)));
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function updateAllCount() {
+      const el = document.getElementById('all-count');
+      if (el) el.textContent = DRESSES.length;
+    }
+
+    function openAddProductModal() {
+      if (!isOwner()) { showToast('Only the owner can add a product.'); return; }
+      document.getElementById('product-form').reset();
+      pendingProductImage = null;
+      document.getElementById('product-preview').classList.add('hidden');
+      document.getElementById('product-preview-hint').classList.remove('hidden');
+      document.getElementById('product-error').classList.add('hidden');
+      const modal = document.getElementById('product-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function handleProductImage(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingProductImage = canvas.toDataURL('image/jpeg', 0.82);
+          const prev = document.getElementById('product-preview');
+          prev.src = pendingProductImage;
+          prev.classList.remove('hidden');
+          document.getElementById('product-preview-hint').classList.add('hidden');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      if (!isOwner()) return;
+      const err = document.getElementById('product-error');
+      const fail = msg => { err.textContent = msg; err.classList.remove('hidden'); };
+      err.classList.add('hidden');
+
+      const name = document.getElementById('product-name').value.trim();
+      const price = parseInt(document.getElementById('product-price').value, 10);
+      const category = document.getElementById('product-category').value;
+      const fav = document.getElementById('product-fav').checked;
+
+      if (!pendingProductImage) return fail('Please select a gown image.');
+      if (name.length < 2) return fail('Please enter the gown name.');
+      if (!price || price < 1) return fail('Please enter a valid rental price.');
+
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'gown';
+      const dress = {
+        id: slug + '-' + Date.now(),
+        name, price, category,
+        claireFavorite: fav,
+        image: pendingProductImage,
+        fallback: 'https://placehold.co/600x720/F6EFEA/9A7B3E?text=' + encodeURIComponent(name),
+        custom: true
+      };
+
+      DRESSES.push(dress);
+      if (!saveCustomProducts()) {
+        showToast('Added, but could not save to browser storage (storage full).');
+      } else {
+        showToast(`"${name}" added to the catalog ✦`);
+      }
+
+      updateAllCount();
+      closeModal('product-modal');
+      filterByCategory('All');
+      document.getElementById('trending').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function removeCustomProduct(id) {
+      if (!isOwner()) return;
+      const dress = DRESSES.find(d => d.id === id);
+      if (!dress || !dress.custom) return;
+      DRESSES.splice(DRESSES.indexOf(dress), 1);
+      wishlist = wishlist.filter(w => w !== id);
+      rentalBag = rentalBag.filter(item => item.dress.id !== id);
+      saveCustomProducts();
+      updateAllCount();
+      updateBadges();
+      renderDresses();
+      renderWishlist();
+      renderBag();
+      showToast(`"${dress.name}" removed.`);
+    }
+
+    loadCustomProducts();
+    ensureOwnerAccount();
+
+    /* ============================================================================
+       CHECKOUT, RESERVATION MESSAGE, SUPABASE SYNC & OWNER DASHBOARD
+    ============================================================================ */
+    const ORDERS_KEY = 'cdl_orders';
+    let pendingCheckout = false;
+    let lastOrderMessage = '';
+    let ownerReservationsCache = [];
+    let activeDashboardFilter = 'all';
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function resumeCheckout() {
+      if (pendingCheckout && rentalBag.length > 0) {
+        pendingCheckout = false;
+        setTimeout(openCheckoutModal, 250);
+      }
+    }
+
+    function openCheckoutModal() {
+      const user = currentUser();
+      if (!user) { completeReservation(); return; }
+
+      let total = 0;
+      document.getElementById('checkout-summary').innerHTML = rentalBag.map(item => {
+        total += item.dress.price;
+        return `<div class="flex justify-between gap-3"><span>${escapeHtml(item.dress.name)} <span class="text-midnight/60">(${item.size}, ${item.dates})</span></span><span class="font-semibold">₱${item.dress.price}</span></div>`;
+      }).join('') + `<div class="flex justify-between pt-2 mt-2 border-t border-gold-light/40 font-semibold"><span>Total (4-Day Rental)</span><span>₱${total.toLocaleString()}</span></div>`;
+
+      document.getElementById('checkout-name').value = user.name;
+      document.getElementById('checkout-email').value = user.email;
+      document.getElementById('checkout-phone').value = user.phone || '';
+      document.getElementById('checkout-address').value = user.address || '';
+      document.getElementById('checkout-notes').value = '';
+      document.getElementById('checkout-error').classList.add('hidden');
+
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    async function handleCheckout(e) {
+      e.preventDefault();
+      const err = document.getElementById('checkout-error');
+      const fail = msg => { err.textContent = msg; err.classList.remove('hidden'); };
+      err.classList.add('hidden');
+
+      const user = currentUser();
+      if (!user) return fail('Please sign in.');
+      if (rentalBag.length === 0) return fail('Your rental bag is empty.');
+
+      const phone = document.getElementById('checkout-phone').value.trim();
+      const address = document.getElementById('checkout-address').value.trim();
+      const notes = document.getElementById('checkout-notes').value.trim();
+
+      if (!/^(\+?63|0)9\d{9}$/.test(phone.replace(/[\s-]/g, ''))) return fail('Please enter a valid PH mobile number (e.g., 09123456789).');
+      if (address.length < 10) return fail('Please enter your complete delivery address.');
+
+      const users = loadUsers();
+      const idx = users.findIndex(u => u.email === user.email);
+      if (idx >= 0) { users[idx].phone = phone; users[idx].address = address; saveUsers(users); }
+
+      const items = rentalBag.map(i => ({ name: i.dress.name, size: i.size, dates: i.dates, price: i.dress.price }));
+      const total = items.reduce((sum, i) => sum + i.price, 0);
+      const id = 'CDL-' + Date.now().toString(36).toUpperCase();
+
+      const lines = [
+        "Hi Claire de Lune! I'd like to reserve:",
+        ...items.map((i, n) => `${n + 1}. ${i.name} - Size ${i.size} - ${i.dates} - PHP ${i.price}`),
+        `Total (4-day rental): PHP ${total}`,
+        '',
+        `Name: ${user.name}`,
+        `Mobile: ${phone}`,
+        `Email: ${user.email}`,
+        `Address: ${address}`,
+        notes ? `Notes: ${notes}` : null,
+        `Order #${id}`
+      ].filter(l => l !== null);
+      const message = lines.join('\n');
+      lastOrderMessage = message;
+
+      const order = { id, createdAt: Date.now(), status: 'pending', customer: { name: user.name, email: user.email, phone, address }, items, total, notes, message };
+      try {
+        const all = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+        all.push(order);
+        localStorage.setItem(ORDERS_KEY, JSON.stringify(all));
+      } catch (e2) {}
+
+      const { error: sbError } = await sb
+        .from('reservations')
+        .insert([
+          {
+            order_code: id,
+            customer_name: user.name,
+            customer_email: user.email,
+            customer_phone: phone,
+            address: address,
+            notes: notes || null,
+            items: items,
+            total: total,
+            status: 'pending'
+          }
+        ]);
+
+      if (sbError) {
+        console.error('Supabase reservation insert error:', sbError);
+        return fail('Your order was prepared, but we could not save it to the database: ' + sbError.message);
+      }
+
+      rentalBag = [];
+      updateBadges();
+      renderBag();
+      closeModal('checkout-modal');
+      openInfoModal('reservation-confirmed', order);
+    }
+
+    function openOwnerDashboard() {
+      if (!isOwner()) {
+        showToast('Owner access only.');
+        return;
+      }
+      const modal = document.getElementById('owner-dashboard-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      loadOwnerReservations();
+    }
+
+    function setDashboardFilter(status) {
+      activeDashboardFilter = status;
+      document.querySelectorAll('.dash-filter-btn').forEach(btn => {
+        const match = btn.getAttribute('data-dash-filter') === status;
+        btn.className = match
+          ? 'dash-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-gold text-white cursor-pointer'
+          : 'dash-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-blush text-midnight/80 border border-gold-light/50 cursor-pointer';
+      });
+      renderOwnerDashboard();
+    }
+
+    async function loadOwnerReservations() {
+      const listEl = document.getElementById('owner-reservations-list');
+      listEl.innerHTML = `<p class="text-sm text-midnight/60 py-8 text-center">Loading reservations...</p>`;
+
+      let localOrders = [];
+      try { localOrders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || []; } catch (e) {}
+
+      const { data, error } = await sb
+        .from('reservations')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.warn('Supabase fetch fallback to local orders:', error.message);
+        ownerReservationsCache = localOrders.slice().reverse().map(o => ({
+          id: o.id,
+          order_code: o.id,
+          customer_name: o.customer?.name || 'Customer',
+          customer_email: o.customer?.email || '',
+          customer_phone: o.customer?.phone || '',
+          address: o.customer?.address || '',
+          notes: o.notes || '',
+          items: Array.isArray(o.items) ? o.items : [],
+          total: Number(o.total) || 0,
+          status: o.status || 'pending',
+          created_at: new Date(o.createdAt || Date.now()).toISOString(),
+          source: 'local'
+        }));
+      } else {
+        ownerReservationsCache = (data || []).map(row => ({
+          ...row,
+          items: Array.isArray(row.items) ? row.items : [],
+          total: Number(row.total) || 0,
+          status: row.status || 'pending',
+          source: 'supabase'
+        }));
+      }
+
+      renderOwnerDashboard();
+    }
+
+    function renderOwnerDashboard() {
+      const totalCount = ownerReservationsCache.length;
+      const pendingCount = ownerReservationsCache.filter(r => r.status === 'pending').length;
+      const revenueTotal = ownerReservationsCache
+        .filter(r => r.status !== 'cancelled')
+        .reduce((sum, r) => sum + (Number(r.total) || 0), 0);
+
+      document.getElementById('stat-total-orders').textContent = totalCount;
+      document.getElementById('stat-pending-orders').textContent = pendingCount;
+      document.getElementById('stat-revenue').textContent = `₱${revenueTotal.toLocaleString()}`;
+
+      const filtered = ownerReservationsCache.filter(r =>
+        activeDashboardFilter === 'all' ? true : r.status === activeDashboardFilter
+      );
+
+      const listEl = document.getElementById('owner-reservations-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-12 bg-cardbg rounded-2xl border border-gold-light/40">
+            <p class="font-editorial text-2xl text-midnight/70">No reservations found</p>
+            <p class="text-xs text-midnight/55 mt-1">Bookings for this filter will appear here once submitted.</p>
+          </div>`;
+        return;
+      }
+
+      const statusBadge = {
+        pending: 'bg-amber-100 text-amber-900 border-amber-300',
+        confirmed: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        completed: 'bg-sky-100 text-sky-900 border-sky-300',
+        cancelled: 'bg-rose-100 text-rose-900 border-rose-300'
+      };
+
+      listEl.innerHTML = filtered.map(r => {
+        const badgeClass = statusBadge[r.status] || statusBadge.pending;
+        const itemLines = r.items.map(i =>
+          `<li class="text-xs text-midnight/80">• <strong>${escapeHtml(i.name)}</strong> (Size ${escapeHtml(i.size)}, ${escapeHtml(i.dates)}) — ₱${Number(i.price || 0).toLocaleString()}</li>`
+        ).join('');
+        const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+
+        return `
+          <div class="bg-cardbg border border-gold-light/60 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono text-xs font-semibold text-midnight bg-cream px-2.5 py-1 rounded-full border border-gold-light/50">${escapeHtml(r.order_code || r.id)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border capitalize ${badgeClass}">${escapeHtml(r.status)}</span>
+              </div>
+              <span class="text-xs text-midnight/55">${escapeHtml(dateStr)}</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <p class="font-semibold text-midnight text-sm">${escapeHtml(r.customer_name)}</p>
+                <p class="text-midnight/70">${escapeHtml(r.customer_phone)} &bull; ${escapeHtml(r.customer_email)}</p>
+                <p class="text-midnight/70 mt-1"><strong>Address:</strong> ${escapeHtml(r.address)}</p>
+                ${r.notes ? `<p class="text-gold mt-1"><strong>Notes:</strong> ${escapeHtml(r.notes)}</p>` : ''}
+              </div>
+              <div class="bg-cream rounded-xl p-3 border border-gold-light/40">
+                <p class="text-[10px] uppercase tracking-wider text-gold font-semibold mb-1.5">Reserved Gowns</p>
+                <ul class="space-y-1">${itemLines}</ul>
+                <p class="text-sm font-semibold text-midnight mt-2 pt-2 border-t border-gold-light/30">Total: ₱${Number(r.total || 0).toLocaleString()}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gold-light/30 text-xs">
+              <span class="text-midnight/55 mr-auto">Update status:</span>
+              <button type="button" onclick="updateReservationStatus('${escapeHtml(String(r.id))}', '${escapeHtml(String(r.order_code || r.id))}', 'confirmed', '${escapeHtml(r.source)}')"
+                class="px-3 py-1 rounded-full border border-emerald-600/40 text-emerald-800 hover:bg-emerald-600 hover:text-white transition-colors cursor-pointer">Confirm</button>
+              <button type="button" onclick="updateReservationStatus('${escapeHtml(String(r.id))}', '${escapeHtml(String(r.order_code || r.id))}', 'completed', '${escapeHtml(r.source)}')"
+                class="px-3 py-1 rounded-full border border-sky-600/40 text-sky-800 hover:bg-sky-600 hover:text-white transition-colors cursor-pointer">Complete</button>
+              <button type="button" onclick="updateReservationStatus('${escapeHtml(String(r.id))}', '${escapeHtml(String(r.order_code || r.id))}', 'cancelled', '${escapeHtml(r.source)}')"
+                class="px-3 py-1 rounded-full border border-rose-600/40 text-rose-700 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer">Cancel</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updateReservationStatus(rowId, orderCode, nextStatus, source) {
+      if (!isOwner()) return;
+
+      try {
+        const localOrders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+        const lIdx = localOrders.findIndex(o => o.id === orderCode || String(o.id) === String(rowId));
+        if (lIdx >= 0) {
+          localOrders[lIdx].status = nextStatus;
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(localOrders));
+        }
+      } catch (e) {}
+
+      if (source !== 'local') {
+        const { error } = await sb
+          .from('reservations')
+          .update({ status: nextStatus })
+          .eq('id', rowId);
+
+        if (error) {
+          console.error('Failed to update Supabase status:', error);
+          showToast('Updated locally, but Supabase sync failed: ' + error.message);
+          return;
+        }
+      }
+
+      showToast(`Reservation ${orderCode} marked as ${nextStatus} ✦`);
+      loadOwnerReservations();
+    }
+
+    function copyOrderMessage() {
+      const done = () => showToast('Message copied! Paste it into Instagram DM ✦');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastOrderMessage).then(done).catch(fallbackCopy);
+      } else { fallbackCopy(); }
+      function fallbackCopy() {
+        const ta = document.createElement('textarea');
+        ta.value = lastOrderMessage;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (x) { showToast('Unable to copy automatically. Please select and copy the text manually.'); }
+        document.body.removeChild(ta);
+      }
+    }
+
+    /* ============================================================================
+       CLAIRE'S CONCIERGE CHAT BOT
+    ============================================================================ */
+    function initConcierge() {
+      const box = document.getElementById('concierge-messages');
+      if (!box || box.children.length > 0) return;
+      appendBotMessage("Hi, moonbeam! ✦ Welcome to Claire de Lune. I'm your virtual concierge—feel free to ask about gown rates, our 4-day rental window, sizes, delivery areas, or dry cleaning!");
+    }
+
+    function toggleConcierge() {
+      const win = document.getElementById('concierge-window');
+      win.classList.toggle('hidden');
+      if (!win.classList.contains('hidden')) {
+        setTimeout(() => document.getElementById('concierge-input').focus(), 50);
+      }
+    }
+
+    function appendUserMessage(text) {
+      const box = document.getElementById('concierge-messages');
+      const div = document.createElement('div');
+      div.className = 'flex justify-end';
+      div.innerHTML = `<div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-xs bg-gold text-white leading-relaxed">${escapeHtml(text)}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendBotMessage(htmlText) {
+      const box = document.getElementById('concierge-messages');
+      const div = document.createElement('div');
+      div.className = 'flex justify-start';
+      div.innerHTML = `<div class="max-w-[86%] px-3.5 py-2.5 rounded-2xl rounded-bl-xs bg-cardbg border border-gold-light/60 text-midnight leading-relaxed">${htmlText}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function getBotReply(raw) {
+      const q = raw.toLowerCase();
+
+      if (/(how|rent|reserve|book|order|process|work)/.test(q)) {
+        return `Renting is effortless! ✦<br>1. Choose your gown and click <strong>Check Dates</strong>.<br>2. Select your size (XS–L) and start date for your <strong>4-day rental window</strong>.<br>3. Open your <strong>Rental Bag</strong>, sign in, and submit your reservation details.`;
+      }
+      if (/(size|fit|bust|waist|hips|measurement|chart|xs|small|medium|large)/.test(q)) {
+        return `Our gowns are available in <strong>XS, S, M, and L</strong>:<br>• <strong>XS:</strong> Bust 31–32", Waist 24–25"<br>• <strong>S:</strong> Bust 33–34", Waist 26–27"<br>• <strong>M:</strong> Bust 35–36", Waist 28–29"<br>• <strong>L:</strong> Bust 37–39", Waist 30–32"<br>They also feature adjustable lace-up or smocked backs for a comfortable, sculpted fit!`;
+      }
+      if (/(price|rate|cost|fee|gown|dress|how much)/.test(q)) {
+        const list = DRESSES.slice(0, 6).map(d => `• ${escapeHtml(d.name)} — <strong>₱${d.price}</strong>`).join('<br>');
+        return `Our 4-day rental rates range from <strong>₱850 to ₱950</strong> (including steaming and dry cleaning):<br>${list}`;
+      }
+      if (/(deliver|shipping|courier|area|where|bulacan|manila|cavite|laguna|rizal|location)/.test(q)) {
+        return `We dispatch via:<br>• <strong>Same-Day / Next-Day Courier:</strong> Metro Manila, Bulacan (SJDM, Sta. Maria, Marilao).<br>• <strong>Nationwide Express:</strong> 2–3 business days via insured air courier.`;
+      }
+      if (/(wash|clean|dry|stain|damage|return|pouch)/.test(q)) {
+        return `No need to wash the dress before returning! ✦ Simply pack it in the included <strong>prepaid return pouch</strong> after your 4-day window. Minor hem dust and normal event wear are also covered under our <strong>Damage Protection</strong>.`;
+      }
+      if (/(password|forgot|account|sign in|login|reset)/.test(q)) {
+        return `If you forgot your password, click <strong>Sign In</strong> at the top, select <strong>"Forgot password?"</strong>, and enter your registered email address and mobile number to set a new one.`;
+      }
+      if (/(contact|ig|instagram|fb|facebook|number|text|message|stylist|human)/.test(q)) {
+        return `You can reach our stylist directly for personalized assistance:<br>• <strong>SMS / Call:</strong> 09198102688<br>• <strong>Instagram:</strong> <a href="https://instagram.com/lvrclrsh" target="_blank" rel="noopener" class="text-gold underline">@lvrclrsh</a><br>• <strong>Email:</strong> faithariola2@gmail.com`;
+      }
+      return `Thank you for your question! ✦ You can check our <strong>Size &amp; Fit Guide</strong> in the top menu, or message our stylist directly on Instagram at <a href="https://instagram.com/lvrclrsh" target="_blank" rel="noopener" class="text-gold underline">@lvrclrsh</a> or via SMS at <strong>09198102688</strong>.`;
+    }
+
+    function sendQuickQuestion(text) {
+      appendUserMessage(text);
+      setTimeout(() => appendBotMessage(getBotReply(text)), 250);
+    }
+
+    function handleConciergeSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('concierge-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      appendUserMessage(text);
+      setTimeout(() => appendBotMessage(getBotReply(text)), 300);
+    }
+  </script>
+</body>
+</html>
