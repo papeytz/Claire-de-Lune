@@ -225,7 +225,7 @@
                   <p class="text-[11px] uppercase tracking-widest text-gold font-semibold">Curated by Claire</p>
                   <p class="font-editorial text-lg text-midnight leading-tight">Celestial Capsule ’26</p>
                 </div>
-                <span class="text-sm font-semibold text-gold bg-blush px-3 py-1 rounded-full border border-gold-light/40">
+                <span id="hero-starting-price" class="text-sm font-semibold text-gold bg-blush px-3 py-1 rounded-full border border-gold-light/40">
                   From ₱850 / 4 days
                 </span>
               </div>
@@ -672,7 +672,7 @@
         <textarea id="checkout-address" rows="3" placeholder="Complete delivery address (street, barangay, city, province)" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold"></textarea>
         <input type="text" id="checkout-notes" placeholder="Notes (event date, fit concerns, etc.) - optional" class="w-full px-4 py-3 rounded-2xl bg-white border border-gold-light/60 text-sm text-midnight placeholder-midnight/40 focus:outline-none focus:border-gold" />
         <p id="checkout-error" class="hidden text-xs text-rose-600"></p>
-        <button type="submit" class="w-full py-3 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium transition-colors cursor-pointer">Save &amp; Prepare Reservation</button>
+        <button type="submit" id="checkout-submit-btn" class="w-full py-3 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium transition-colors cursor-pointer">Save &amp; Prepare Reservation</button>
       </form>
     </div>
   </div>
@@ -1019,7 +1019,7 @@
     let selectedDress = null;
     let selectedSize = 'S';
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       renderDresses();
       updateBadges();
       renderWishlist();
@@ -1035,7 +1035,57 @@
         dateInput.value = iso;
         updateReturnDatePreview();
       }
+
+      await loadDressesFromSupabase();
     });
+
+    function updateStartingPriceBadge() {
+      const badge = document.getElementById('hero-starting-price');
+      if (!badge || DRESSES.length === 0) return;
+      const minPrice = Math.min(...DRESSES.map(d => Number(d.price) || 0).filter(p => p > 0));
+      if (minPrice > 0) {
+        badge.textContent = `From ₱${minPrice.toLocaleString()} / 4 days`;
+      }
+    }
+
+    async function loadDressesFromSupabase() {
+      const { data, error } = await sb
+        .from('dresses')
+        .select('*')
+        .order('name', { ascending: true });
+
+      if (error || !Array.isArray(data) || data.length === 0) {
+        if (error) {
+          console.warn('Could not load dresses from Supabase (using local catalog):', error.message);
+        }
+        updateStartingPriceBadge();
+        return;
+      }
+
+      data.forEach(row => {
+        const mapped = {
+          id: row.id,
+          name: row.name,
+          price: Number(row.price),
+          category: row.category,
+          claireFavorite: Boolean(row.claire_favorite),
+          image: row.image || 'images/venus_rose.jpeg',
+          fallback: row.fallback || 'https://placehold.co/600x720/F6EFEA/9A7B3E?text=Claire+de+Lune'
+        };
+        const existingIdx = DRESSES.findIndex(d => d.id === mapped.id);
+        if (existingIdx >= 0) {
+          DRESSES[existingIdx] = { ...DRESSES[existingIdx], ...mapped };
+        } else {
+          DRESSES.push(mapped);
+        }
+      });
+
+      updateAllCount();
+      updateStartingPriceBadge();
+      renderDresses();
+      renderWishlist();
+      renderBag();
+    }
 
     function renderDresses() {
       const grid = document.getElementById('dress-grid');
@@ -1051,7 +1101,7 @@
           <article class="bg-cardbg rounded-[24px] border border-gold-light/55 p-4 pb-6 flex flex-col justify-between shadow-[0_4px_20px_rgba(27,30,43,0.03)] hover:border-gold transition-all group">
             <div>
               <div class="relative aspect-[4/4.6] rounded-[18px] overflow-hidden bg-white mb-4 border border-gold-light/30">
-                <img src="${dress.image}" onerror="this.src='${dress.fallback}'" alt="${dress.name}"
+                <img src="${dress.image}" onerror="this.src='${dress.fallback}'" alt="${escapeHtml(dress.name)}"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
 
                 ${dress.claireFavorite ? `
@@ -1060,12 +1110,12 @@
                   </span>` : ''}
 
                 ${dress.custom && isOwner() ? `
-                  <button type="button" onclick="removeCustomProduct('${dress.id}')" aria-label="Remove ${dress.name}"
+                  <button type="button" onclick="removeCustomProduct('${dress.id}')" aria-label="Remove ${escapeHtml(dress.name)}"
                     class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-midnight/80 text-cream text-[10px] uppercase tracking-wider hover:bg-rose-600 transition-colors cursor-pointer">
                     ✕ Remove
                   </button>` : ''}
 
-                <button type="button" onclick="toggleWishlist('${dress.id}')" aria-label="Save ${dress.name} to wishlist"
+                <button type="button" onclick="toggleWishlist('${dress.id}')" aria-label="Save ${escapeHtml(dress.name)} to wishlist"
                   class="absolute top-3 right-3 w-9 h-9 rounded-full bg-cream/95 border border-gold-light/60 flex items-center justify-center transition-transform hover:scale-110 cursor-pointer ${isSaved ? 'text-rose-500' : 'text-gold'}">
                   <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
@@ -1073,14 +1123,14 @@
                 </button>
               </div>
 
-              <h3 class="font-editorial text-[23px] leading-snug text-midnight mb-3">${dress.name}</h3>
+              <h3 class="font-editorial text-[23px] leading-snug text-midnight mb-3">${escapeHtml(dress.name)}</h3>
             </div>
 
             <div>
               <div class="h-px bg-midnight/15 mb-4"></div>
               <div class="flex items-center justify-between gap-2">
                 <div class="text-sm text-midnight">
-                  <span class="font-semibold">₱${dress.price}</span> <span class="text-midnight/70">/ 4<br/>days</span>
+                  <span class="font-semibold">₱${Number(dress.price).toLocaleString()}</span> <span class="text-midnight/70">/ 4<br/>days</span>
                 </div>
                 <button type="button" onclick="openBookingModal('${dress.id}')"
                   class="px-5 py-2.5 rounded-full border border-gold-light bg-cream hover:bg-gold hover:text-white hover:border-gold text-gold text-xs sm:text-[13px] font-medium transition-all cursor-pointer">
@@ -1137,7 +1187,7 @@
       document.getElementById('modal-dress-img').src = selectedDress.image;
       document.getElementById('modal-dress-cat').textContent = selectedDress.category;
       document.getElementById('modal-dress-name').textContent = selectedDress.name;
-      document.getElementById('modal-dress-price').textContent = `₱${selectedDress.price} / 4-day rental`;
+      document.getElementById('modal-dress-price').textContent = `₱${Number(selectedDress.price).toLocaleString()} / 4-day rental`;
 
       selectSize('S');
       updateReturnDatePreview();
@@ -1163,7 +1213,7 @@
       const preview = document.getElementById('rental-window-preview');
       if (!startVal) return;
 
-      const start = new Date(startVal);
+      const start = new Date(startVal + 'T00:00:00');
       const end = new Date(start);
       end.setDate(start.getDate() + 3);
 
@@ -1176,7 +1226,7 @@
       if (!selectedDress) return;
 
       const startVal = document.getElementById('rental-start-date').value;
-      const start = new Date(startVal);
+      const start = new Date(startVal + 'T00:00:00');
       const end = new Date(start);
       end.setDate(start.getDate() + 3);
       const opts = { month: 'short', day: 'numeric' };
@@ -1230,12 +1280,13 @@
 
       container.innerHTML = wishlist.map(id => {
         const d = DRESSES.find(item => item.id === id);
+        if (!d) return '';
         return `
           <div class="flex items-center gap-3.5 bg-cardbg p-3.5 rounded-2xl border border-gold-light/50">
-            <img src="${d.image}" alt="${d.name}" class="w-16 h-20 object-cover rounded-xl bg-white" />
+            <img src="${d.image}" alt="${escapeHtml(d.name)}" class="w-16 h-20 object-cover rounded-xl bg-white" />
             <div class="flex-1 min-w-0">
-              <h4 class="font-editorial text-lg text-midnight truncate">${d.name}</h4>
-              <p class="text-xs text-gold font-semibold">₱${d.price} / 4 days</p>
+              <h4 class="font-editorial text-lg text-midnight truncate">${escapeHtml(d.name)}</h4>
+              <p class="text-xs text-gold font-semibold">₱${Number(d.price).toLocaleString()} / 4 days</p>
               <div class="flex items-center gap-2 mt-2">
                 <button type="button" onclick="closeDrawers(); openBookingModal('${d.id}')"
                   class="px-3 py-1 rounded-full bg-gold text-white text-[11px] font-medium cursor-pointer">
@@ -1268,15 +1319,17 @@
 
       let total = 0;
       container.innerHTML = rentalBag.map(item => {
-        total += item.dress.price;
+        const currentDress = DRESSES.find(d => d.id === item.dress.id);
+        const unitPrice = currentDress ? Number(currentDress.price) : Number(item.dress.price);
+        total += unitPrice;
         return `
           <div class="flex items-center gap-3.5 bg-cardbg p-3.5 rounded-2xl border border-gold-light/50">
-            <img src="${item.dress.image}" alt="${item.dress.name}" class="w-16 h-20 object-cover rounded-xl bg-white" />
+            <img src="${item.dress.image}" alt="${escapeHtml(item.dress.name)}" class="w-16 h-20 object-cover rounded-xl bg-white" />
             <div class="flex-1 min-w-0">
-              <h4 class="font-editorial text-lg text-midnight truncate">${item.dress.name}</h4>
-              <p class="text-xs text-midnight/70">Size: <strong>${item.size}</strong> &bull; ${item.dates}</p>
+              <h4 class="font-editorial text-lg text-midnight truncate">${escapeHtml(item.dress.name)}</h4>
+              <p class="text-xs text-midnight/70">Size: <strong>${escapeHtml(item.size)}</strong> &bull; ${escapeHtml(item.dates)}</p>
               <div class="flex items-center justify-between mt-2">
-                <span class="text-xs font-semibold text-gold">₱${item.dress.price}</span>
+                <span class="text-xs font-semibold text-gold">₱${unitPrice.toLocaleString()}</span>
                 <button type="button" onclick="removeFromBag(${item.uid})"
                   class="text-[11px] text-midnight/55 hover:text-rose-600 underline cursor-pointer">
                   Remove
@@ -1320,10 +1373,10 @@
       resultsEl.innerHTML = matches.map(d => `
         <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-cardbg border border-gold-light/40 hover:border-gold transition-colors">
           <div class="flex items-center gap-3">
-            <img src="${d.image}" alt="${d.name}" class="w-12 h-14 object-cover rounded-xl bg-white" />
+            <img src="${d.image}" alt="${escapeHtml(d.name)}" class="w-12 h-14 object-cover rounded-xl bg-white" />
             <div>
-              <h4 class="font-editorial text-lg text-midnight leading-tight">${d.name}</h4>
-              <p class="text-xs text-midnight/60">${d.category} &bull; ₱${d.price} / 4 days</p>
+              <h4 class="font-editorial text-lg text-midnight leading-tight">${escapeHtml(d.name)}</h4>
+              <p class="text-xs text-midnight/60">${escapeHtml(d.category)} &bull; ₱${Number(d.price).toLocaleString()} / 4 days</p>
             </div>
           </div>
           <button type="button" onclick="closeModal('search-modal'); openBookingModal('${d.id}')"
@@ -1385,8 +1438,12 @@
         eyebrow.textContent = 'ONE LAST STEP';
         title.textContent = 'Send Your Reservation ✦';
         const smsHref = 'sms:09198102688?&body=' + encodeURIComponent(o.message);
+        const dbNotice = o.savedToSupabase
+          ? '<p class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">✓ Saved to Claire de Lune database.</p>'
+          : '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">Note: Saved locally on this device; send the message below so we can log your booking.</p>';
         body.innerHTML = `
-          <p>Your request <strong>#${o.id}</strong> for <strong>${o.items.length} gown(s)</strong> is saved. <strong>It is not final until you send it to us</strong>. Tap one option below so our stylist can confirm your delivery and schedule.</p>
+          ${dbNotice}
+          <p>Your request <strong>#${escapeHtml(o.id)}</strong> for <strong>${o.items.length} gown(s)</strong> is prepared. <strong>Tap one option below so our stylist can confirm your delivery and schedule.</strong></p>
           <div class="space-y-2.5">
             <a href="${smsHref}" class="block w-full text-center py-3 rounded-full bg-gold hover:bg-gold-dark text-white text-sm font-medium transition-colors">📱 Send via SMS (09198102688)</a>
             <button type="button" onclick="copyOrderMessage()" class="block w-full py-3 rounded-full border border-gold text-gold hover:bg-gold/10 text-sm font-medium transition-colors cursor-pointer">📋 Copy message for Instagram DM</button>
@@ -1692,6 +1749,7 @@
         saved.forEach(p => { if (!DRESSES.some(d => d.id === p.id)) DRESSES.push(p); });
       } catch (e) {}
       updateAllCount();
+      updateStartingPriceBadge();
     }
 
     function saveCustomProducts() {
@@ -1779,6 +1837,7 @@
       }
 
       updateAllCount();
+      updateStartingPriceBadge();
       closeModal('product-modal');
       filterByCategory('All');
       document.getElementById('trending').scrollIntoView({ behavior: 'smooth' });
@@ -1793,6 +1852,7 @@
       rentalBag = rentalBag.filter(item => item.dress.id !== id);
       saveCustomProducts();
       updateAllCount();
+      updateStartingPriceBadge();
       updateBadges();
       renderDresses();
       renderWishlist();
@@ -1829,8 +1889,10 @@
 
       let total = 0;
       document.getElementById('checkout-summary').innerHTML = rentalBag.map(item => {
-        total += item.dress.price;
-        return `<div class="flex justify-between gap-3"><span>${escapeHtml(item.dress.name)} <span class="text-midnight/60">(${item.size}, ${item.dates})</span></span><span class="font-semibold">₱${item.dress.price}</span></div>`;
+        const currentDress = DRESSES.find(d => d.id === item.dress.id);
+        const unitPrice = currentDress ? Number(currentDress.price) : Number(item.dress.price);
+        total += unitPrice;
+        return `<div class="flex justify-between gap-3"><span>${escapeHtml(item.dress.name)} <span class="text-midnight/60">(${escapeHtml(item.size)}, ${escapeHtml(item.dates)})</span></span><span class="font-semibold">₱${unitPrice.toLocaleString()}</span></div>`;
       }).join('') + `<div class="flex justify-between pt-2 mt-2 border-t border-gold-light/40 font-semibold"><span>Total (4-Day Rental)</span><span>₱${total.toLocaleString()}</span></div>`;
 
       document.getElementById('checkout-name').value = user.name;
@@ -1848,6 +1910,7 @@
     async function handleCheckout(e) {
       e.preventDefault();
       const err = document.getElementById('checkout-error');
+      const submitBtn = document.getElementById('checkout-submit-btn');
       const fail = msg => { err.textContent = msg; err.classList.remove('hidden'); };
       err.classList.add('hidden');
 
@@ -1862,11 +1925,18 @@
       if (!/^(\+?63|0)9\d{9}$/.test(phone.replace(/[\s-]/g, ''))) return fail('Please enter a valid PH mobile number (e.g., 09123456789).');
       if (address.length < 10) return fail('Please enter your complete delivery address.');
 
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving Reservation...';
+
       const users = loadUsers();
       const idx = users.findIndex(u => u.email === user.email);
       if (idx >= 0) { users[idx].phone = phone; users[idx].address = address; saveUsers(users); }
 
-      const items = rentalBag.map(i => ({ name: i.dress.name, size: i.size, dates: i.dates, price: i.dress.price }));
+      const items = rentalBag.map(i => {
+        const currentDress = DRESSES.find(d => d.id === i.dress.id);
+        const unitPrice = currentDress ? Number(currentDress.price) : Number(i.dress.price);
+        return { name: i.dress.name, size: i.size, dates: i.dates, price: unitPrice };
+      });
       const total = items.reduce((sum, i) => sum + i.price, 0);
       const id = 'CDL-' + Date.now().toString(36).toUpperCase();
 
@@ -1885,12 +1955,17 @@
       const message = lines.join('\n');
       lastOrderMessage = message;
 
-      const order = { id, createdAt: Date.now(), status: 'pending', customer: { name: user.name, email: user.email, phone, address }, items, total, notes, message };
-      try {
-        const all = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
-        all.push(order);
-        localStorage.setItem(ORDERS_KEY, JSON.stringify(all));
-      } catch (e2) {}
+      const order = {
+        id,
+        createdAt: Date.now(),
+        status: 'pending',
+        customer: { name: user.name, email: user.email, phone, address },
+        items,
+        total,
+        notes,
+        message,
+        savedToSupabase: false
+      };
 
       const { error: sbError } = await sb
         .from('reservations')
@@ -1908,9 +1983,24 @@
           }
         ]);
 
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Save & Prepare Reservation';
+
       if (sbError) {
         console.error('Supabase reservation insert error:', sbError);
-        return fail('Your order was prepared, but we could not save it to the database: ' + sbError.message);
+        order.savedToSupabase = false;
+        try {
+          const all = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+          all.push(order);
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(all));
+        } catch (e2) {}
+      } else {
+        order.savedToSupabase = true;
+        try {
+          const all = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+          all.push(order);
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(all));
+        } catch (e2) {}
       }
 
       rentalBag = [];
@@ -1971,13 +2061,33 @@
           source: 'local'
         }));
       } else {
-        ownerReservationsCache = (data || []).map(row => ({
+        const sbRows = (data || []).map(row => ({
           ...row,
           items: Array.isArray(row.items) ? row.items : [],
           total: Number(row.total) || 0,
           status: row.status || 'pending',
           source: 'supabase'
         }));
+        const sbCodes = new Set(sbRows.map(r => r.order_code));
+        const extraLocal = localOrders
+          .filter(o => !sbCodes.has(o.id))
+          .slice()
+          .reverse()
+          .map(o => ({
+            id: o.id,
+            order_code: o.id,
+            customer_name: o.customer?.name || 'Customer',
+            customer_email: o.customer?.email || '',
+            customer_phone: o.customer?.phone || '',
+            address: o.customer?.address || '',
+            notes: o.notes || '',
+            items: Array.isArray(o.items) ? o.items : [],
+            total: Number(o.total) || 0,
+            status: o.status || 'pending',
+            created_at: new Date(o.createdAt || Date.now()).toISOString(),
+            source: 'local'
+          }));
+        ownerReservationsCache = [...sbRows, ...extraLocal];
       }
 
       renderOwnerDashboard();
@@ -2149,8 +2259,8 @@
         return `Our gowns are available in <strong>XS, S, M, and L</strong>:<br>• <strong>XS:</strong> Bust 31–32", Waist 24–25"<br>• <strong>S:</strong> Bust 33–34", Waist 26–27"<br>• <strong>M:</strong> Bust 35–36", Waist 28–29"<br>• <strong>L:</strong> Bust 37–39", Waist 30–32"<br>They also feature adjustable lace-up or smocked backs for a comfortable, sculpted fit!`;
       }
       if (/(price|rate|cost|fee|gown|dress|how much)/.test(q)) {
-        const list = DRESSES.slice(0, 6).map(d => `• ${escapeHtml(d.name)} — <strong>₱${d.price}</strong>`).join('<br>');
-        return `Our 4-day rental rates range from <strong>₱850 to ₱950</strong> (including steaming and dry cleaning):<br>${list}`;
+        const list = DRESSES.slice(0, 6).map(d => `• ${escapeHtml(d.name)} — <strong>₱${Number(d.price).toLocaleString()}</strong>`).join('<br>');
+        return `Our 4-day rental rates (including steaming and dry cleaning):<br>${list}`;
       }
       if (/(deliver|shipping|courier|area|where|bulacan|manila|cavite|laguna|rizal|location)/.test(q)) {
         return `We dispatch via:<br>• <strong>Same-Day / Next-Day Courier:</strong> Metro Manila, Bulacan (SJDM, Sta. Maria, Marilao).<br>• <strong>Nationwide Express:</strong> 2–3 business days via insured air courier.`;
